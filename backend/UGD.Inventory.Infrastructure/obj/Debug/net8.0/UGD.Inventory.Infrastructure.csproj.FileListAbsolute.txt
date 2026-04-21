@@ -1,0 +1,17 @@
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\bin\Debug\net8.0\UGD.Inventory.Infrastructure.deps.json
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\bin\Debug\net8.0\UGD.Inventory.Infrastructure.runtimeconfig.json
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\bin\Debug\net8.0\UGD.Inventory.Infrastructure.dll
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\bin\Debug\net8.0\UGD.Inventory.Infrastructure.pdb
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\bin\Debug\net8.0\UGD.Inventory.Core.dll
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\bin\Debug\net8.0\UGD.Inventory.Core.pdb
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.AssemblyInfo.cs
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inve.7D36F558.Up2Date
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.dll
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\refint\UGD.Inventory.Infrastructure.dll
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.pdb
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.genruntimeconfig.cache
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\ref\UGD.Inventory.Infrastructure.dll

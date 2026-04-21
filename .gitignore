@@ -1,0 +1,85 @@
+# ============================================
+# .NET 8 BACKEND
+# ============================================
+
+# Build output папки — се генерираат автоматски
+backend/bin/
+backend/obj/
+
+# Visual Studio локални датотеки
+backend/*.user
+backend/.vs/
+backend/**/.vs/
+
+# НАЈВАЖНО: оваа датотека содржи лозинки за база
+# и API клучеви — НИКОГАШ да не оди на GitHub!
+backend/appsettings.Development.json
+
+# NuGet пакети — се преземаат автоматски
+backend/**/packages/
+
+# Publish output
+backend/**/publish/
+
+
+# ============================================
+# REACT FRONTEND
+# ============================================
+
+# node_modules е над 300MB — НИКОГАШ да не се качи
+frontend/node_modules/
+
+# .env датотеки содржат API URL-ови и клучеви
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+
+# Build папка — се генерира со npm run build
+frontend/dist/
+frontend/build/
+
+
+# ============================================
+# FLUTTER MOBILE
+# ============================================
+
+# Flutter генерирани датотеки
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+# Build output
+mobile/build/
+
+# iOS специфични
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+
+# Android специфични  
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# Датотека со клучеви за потпишување на апликација
+mobile/android/key.properties
+mobile/*.keystore
+mobile/*.jks
+
+
+# ============================================
+# ОПШТО — за сите оперативни системи
+# ============================================
+
+# Mac системска датотека
+.DS_Store
+
+# Windows системска датотека  
+Thumbs.db
+Desktop.ini
+
+# Log датотеки
+*.log
+logs/
+
+# Привремени датотеки
+*.tmp
+*.temp

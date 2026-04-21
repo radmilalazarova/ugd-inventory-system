@@ -1,0 +1,9 @@
+{
+  "AzureAd": {
+    "TenantId": "ВНЕСИ-ОВДЕ",
+    "ClientId": "ВНЕСИ-ОВДЕ"
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "ВНЕСИ-ОВДЕ"
+  }
+}

@@ -1,0 +1,6 @@
+@UGD.Inventory.API_HostAddress = http://localhost:5167
+
+GET {{UGD.Inventory.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

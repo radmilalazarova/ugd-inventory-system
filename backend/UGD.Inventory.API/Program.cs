@@ -1,0 +1,90 @@
+using Microsoft.Identity.Web;
+using Microsoft.OpenApi.Models;
+using Serilog;
+
+// ─── Serilog логирање ───────────────────────────────────────────
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.File("logs/ugd-inventory-.log", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog();
+
+// ─── Azure AD автентикација ─────────────────────────────────────
+builder.Services.AddMicrosoftIdentityWebApiAuthentication(builder.Configuration);
+
+// ─── CORS (дозволи React апликацијата да прави барања) ──────────
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins(
+                builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                ?? ["http://localhost:5173"])
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// ─── Controllers ────────────────────────────────────────────────
+builder.Services.AddControllers();
+
+// ─── Swagger со Azure AD поддршка ───────────────────────────────
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "УГД Инвентар API",
+        Version = "v1",
+        Description = "API за систем за управување со инвентар — Универзитет Гоце Делчев"
+    });
+
+    // Додај Bearer token поле во Swagger UI
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "Внеси JWT токен: Bearer {токен}",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+var app = builder.Build();
+
+// ─── Middleware pipeline ─────────────────────────────────────────
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "УГД Инвентар API v1");
+        c.RoutePrefix = string.Empty; // Swagger на главната страница
+    });
+}
+
+app.UseHttpsRedirection();
+app.UseCors("AllowFrontend");
+app.UseAuthentication();  // Прво автентикација
+app.UseAuthorization();   // Потоа авторизација
+app.MapControllers();
+
+Log.Information("УГД Инвентар API стартува...");
+app.Run();
