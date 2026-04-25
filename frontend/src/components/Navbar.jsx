@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
 function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -11,6 +11,19 @@ function Navbar() {
     navigate("/login");
   };
 
+  // Dodeka se vcituva auth sostojbata, prikazuvaj prazen navbar
+  if (isLoading) {
+    return (
+      <nav style={{
+        background: "#1e40af",
+        color: "white",
+        padding: "0.75rem 1.5rem",
+        height: "50px",
+      }} />
+    );
+  }
+
+  // Ako ne e logiran, ne prikazuvaj navbar
   if (!isAuthenticated) return null;
 
   return (
@@ -20,10 +33,11 @@ function Navbar() {
       padding: "0.75rem 1.5rem",
       display: "flex",
       justifyContent: "space-between",
-      alignItems: "center"
+      alignItems: "center",
+      height: "50px",
     }}>
       <span style={{ fontWeight: "bold", fontSize: "1.1rem" }}>
-        УГД Инвентар
+        UGD Inventar
       </span>
       <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <span style={{ fontSize: "0.9rem" }}>{user?.name}</span>
@@ -39,7 +53,7 @@ function Navbar() {
             fontSize: "0.9rem"
           }}
         >
-          Одјави се
+          Odjavi se
         </button>
       </div>
     </nav>

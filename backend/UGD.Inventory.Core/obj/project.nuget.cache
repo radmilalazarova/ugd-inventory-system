@@ -1,12 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "GJ3UiI7kTSk=",
+  "dgSpecHash": "ctMbI1OZTok=",
   "success": true,
-  "projectFilePath": "C:\\Users\\rlaza\\ugd-inventory-system\\backend\\UGD.Inventory.Core\\UGD.Inventory.Core.csproj",
-  "expectedPackageFiles": [
-    "C:\\Users\\rlaza\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.25\\microsoft.netcore.app.ref.8.0.25.nupkg.sha512",
-    "C:\\Users\\rlaza\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.25\\microsoft.windowsdesktop.app.ref.8.0.25.nupkg.sha512",
-    "C:\\Users\\rlaza\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.25\\microsoft.aspnetcore.app.ref.8.0.25.nupkg.sha512"
-  ],
+  "projectFilePath": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.Core\\UGD.Inventory.Core.csproj",
+  "expectedPackageFiles": [],
   "logs": []
 }

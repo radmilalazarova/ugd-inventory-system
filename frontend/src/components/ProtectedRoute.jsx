@@ -2,28 +2,39 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
-function ProtectedRoute({ children }) {
-  const { isAuthenticated, isLoading } = useAuth();
+function ProtectedRoute({ children, roles }) {
+    const { isAuthenticated, isLoading, user } = useAuth();
 
-  // Почекај додека се проверува auth состојбата
-  if (isLoading) {
-    return (
-      <div style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "100vh"
-      }}>
-        Вчитување...
-      </div>
-    );
-  }
+    // Pri sekusi vchituvanje na statusot od API ili Storage
+    if (isLoading) {
+        return (
+            <div style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                height: "100vh"
+            }}>
+                Vchituvanje...
+            </div>
+        );
+    }
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
+    // Prefrli na login ako ne e najaven
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />;
+    }
 
-  return children;
+    // Proverka na ulogi samo ako se eksplicitno pobarani
+    if (roles && roles.length > 0) {
+        const userRoles = user?.roles ?? [];
+        const hasAccess = roles.some((role) => userRoles.includes(role));
+
+        if (!hasAccess) {
+            return <Navigate to="/unauthorized" replace />;
+        }
+    }
+
+    return children;
 }
 
 export default ProtectedRoute;

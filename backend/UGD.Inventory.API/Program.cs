@@ -1,6 +1,8 @@
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using Microsoft.EntityFrameworkCore;
+using UGD.Inventory.Infrastructure.Data;
 
 // ─── Serilog логирање ───────────────────────────────────────────
 Log.Logger = new LoggerConfiguration()
@@ -29,6 +31,12 @@ builder.Services.AddCors(options =>
 
 // ─── Controllers ────────────────────────────────────────────────
 builder.Services.AddControllers();
+// ─── Entity Framework / Baza ────────────────────────────────────
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sqlOptions => sqlOptions.MigrationsAssembly("UGD.Inventory.Infrastructure")
+    ));
 
 // ─── Swagger со Azure AD поддршка ───────────────────────────────
 builder.Services.AddEndpointsApiExplorer();
