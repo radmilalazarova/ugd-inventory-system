@@ -3,24 +3,20 @@
   "WorkspaceRootPath": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\config\\mockAuth.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\config\\mockAuth.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\App.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\App.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\package.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\package.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\pages\\HomePage.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\pages\\HomePage.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\appsettings.Development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:backend\\UGD.Inventory.API\\appsettings.Development.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\components\\Sidebar.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\components\\Sidebar.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.Infrastructure\\Data\\AppDbContext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:backend\\UGD.Inventory.Infrastructure\\Data\\AppDbContext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\Program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:backend\\UGD.Inventory.API\\Program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\pages\\LoginPage.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:frontend\\src\\pages\\LoginPage.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
     }
   ],
   "DocumentGroupContainers": [
@@ -30,71 +26,58 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "LoginPage.jsx",
+              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\pages\\LoginPage.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\pages\\LoginPage.jsx",
+              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\pages\\LoginPage.jsx",
+              "RelativeToolTip": "frontend\\src\\pages\\LoginPage.jsx",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-04-25T21:11:23.288Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "mockAuth.js",
-              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\config\\mockAuth.js",
-              "RelativeDocumentMoniker": "frontend\\src\\config\\mockAuth.js",
-              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\config\\mockAuth.js",
-              "RelativeToolTip": "frontend\\src\\config\\mockAuth.js",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAABJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-04-25T20:23:22.384Z",
+              "Title": "App.jsx",
+              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\App.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\App.jsx",
+              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\App.jsx",
+              "RelativeToolTip": "frontend\\src\\App.jsx",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-04-25T21:11:17.403Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "package.json",
-              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\package.json",
-              "RelativeDocumentMoniker": "frontend\\package.json",
-              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\package.json",
-              "RelativeToolTip": "frontend\\package.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-04-25T20:21:32.044Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "AppDbContext.cs",
-              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.Infrastructure\\Data\\AppDbContext.cs",
-              "RelativeDocumentMoniker": "backend\\UGD.Inventory.Infrastructure\\Data\\AppDbContext.cs",
-              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.Infrastructure\\Data\\AppDbContext.cs",
-              "RelativeToolTip": "backend\\UGD.Inventory.Infrastructure\\Data\\AppDbContext.cs",
-              "ViewState": "AgIAACUAAAAAAAAAAAAqwDsAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-25T19:34:48.912Z",
+              "Title": "HomePage.jsx",
+              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\pages\\HomePage.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\pages\\HomePage.jsx",
+              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\pages\\HomePage.jsx",
+              "RelativeToolTip": "frontend\\src\\pages\\HomePage.jsx",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-04-25T21:11:11.794Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "appsettings.Development.json",
-              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\appsettings.Development.json",
-              "RelativeDocumentMoniker": "backend\\UGD.Inventory.API\\appsettings.Development.json",
-              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\appsettings.Development.json",
-              "RelativeToolTip": "backend\\UGD.Inventory.API\\appsettings.Development.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAADAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-04-25T19:31:36.411Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\Program.cs",
-              "RelativeDocumentMoniker": "backend\\UGD.Inventory.API\\Program.cs",
-              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\Program.cs",
-              "RelativeToolTip": "backend\\UGD.Inventory.API\\Program.cs",
-              "ViewState": "AgIAAAYAAAAAAAAAAAAAACMAAAAZAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-04-25T18:56:35.974Z",
+              "Title": "Sidebar.jsx",
+              "DocumentMoniker": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\components\\Sidebar.jsx",
+              "RelativeDocumentMoniker": "frontend\\src\\components\\Sidebar.jsx",
+              "ToolTip": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\frontend\\src\\components\\Sidebar.jsx",
+              "RelativeToolTip": "frontend\\src\\components\\Sidebar.jsx",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-04-25T21:10:44.569Z",
               "EditorCaption": ""
             }
           ]

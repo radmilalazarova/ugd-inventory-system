@@ -2,15 +2,11 @@
   "ExpandedNodes": [
     "",
     "\\backend",
-    "\\backend\\UGD.Inventory.Core",
-    "\\backend\\UGD.Inventory.Infrastructure",
-    "\\backend\\UGD.Inventory.Infrastructure\\Data",
     "\\frontend",
     "\\frontend\\src",
     "\\frontend\\src\\components",
-    "\\frontend\\src\\hooks",
     "\\frontend\\src\\pages"
   ],
-  "SelectedNode": "\\frontend\\src\\pages\\LoginPage.jsx",
+  "SelectedNode": "\\frontend\\src\\pages",
   "PreviewInSolutionExplorer": false
 }
