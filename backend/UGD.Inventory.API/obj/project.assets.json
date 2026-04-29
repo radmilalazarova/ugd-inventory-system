@@ -5715,23 +5715,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Andrej\\.nuget\\packages\\": {},
+    "C:\\Users\\rlaza\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\UGD.Inventory.API.csproj",
+      "projectUniqueName": "C:\\Users\\rlaza\\ugd-inventory-system\\backend\\UGD.Inventory.API\\UGD.Inventory.API.csproj",
       "projectName": "UGD.Inventory.API",
-      "projectPath": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\UGD.Inventory.API.csproj",
-      "packagesPath": "C:\\Users\\Andrej\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.API\\obj\\",
+      "projectPath": "C:\\Users\\rlaza\\ugd-inventory-system\\backend\\UGD.Inventory.API\\UGD.Inventory.API.csproj",
+      "packagesPath": "C:\\Users\\rlaza\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\rlaza\\ugd-inventory-system\\backend\\UGD.Inventory.API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\Andrej\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\rlaza\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -5740,17 +5740,18 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.Core\\UGD.Inventory.Core.csproj": {
-              "projectPath": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.Core\\UGD.Inventory.Core.csproj"
+            "C:\\Users\\rlaza\\ugd-inventory-system\\backend\\UGD.Inventory.Core\\UGD.Inventory.Core.csproj": {
+              "projectPath": "C:\\Users\\rlaza\\ugd-inventory-system\\backend\\UGD.Inventory.Core\\UGD.Inventory.Core.csproj"
             },
-            "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.Infrastructure\\UGD.Inventory.Infrastructure.csproj": {
-              "projectPath": "C:\\Users\\Andrej\\source\\repos\\ugd-inventory-system\\backend\\UGD.Inventory.Infrastructure\\UGD.Inventory.Infrastructure.csproj"
+            "C:\\Users\\rlaza\\ugd-inventory-system\\backend\\UGD.Inventory.Infrastructure\\UGD.Inventory.Infrastructure.csproj": {
+              "projectPath": "C:\\Users\\rlaza\\ugd-inventory-system\\backend\\UGD.Inventory.Infrastructure\\UGD.Inventory.Infrastructure.csproj"
             }
           }
         }
@@ -5764,7 +5765,8 @@
         "enableAudit": "true",
         "auditLevel": "low",
         "auditMode": "direct"
-      }
+      },
+      "SdkAnalysisLevel": "10.0.100"
     },
     "frameworks": {
       "net8.0": {
@@ -5808,6 +5810,24 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[8.0.25, 8.0.25]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Host.win-x64",
+            "version": "[8.0.25, 8.0.25]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[8.0.25, 8.0.25]"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App.Ref",
+            "version": "[8.0.25, 8.0.25]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"
@@ -5816,7 +5836,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.416/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.104/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

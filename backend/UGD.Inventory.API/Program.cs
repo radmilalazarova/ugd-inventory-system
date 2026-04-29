@@ -1,7 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
 using Serilog;
-using Microsoft.EntityFrameworkCore;
+using UGD.Inventory.API.Services;
 using UGD.Inventory.Infrastructure.Data;
 
 // ─── Serilog логирање ───────────────────────────────────────────
@@ -74,6 +75,12 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
 });
+
+// ─── RBAC Сервиси ────────────────────────────────────────────────
+// Регистрирај ги сервисите за dependency injection
+// Scoped = нов инстанца за секој HTTP request
+builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<IEmployeeSyncService, EmployeeSyncService>();
 
 var app = builder.Build();
 

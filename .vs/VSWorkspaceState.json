@@ -1,0 +1,10 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\backend",
+    "\\backend\\UGD.Inventory.API",
+    "\\backend\\UGD.Inventory.Core"
+  ],
+  "SelectedNode": "\\backend\\UGD.Inventory.API\\appsettings.Development.json",
+  "PreviewInSolutionExplorer": false
+}

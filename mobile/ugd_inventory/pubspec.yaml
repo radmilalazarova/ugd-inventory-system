@@ -1,0 +1,40 @@
+name: ugd_inventory
+description: УГД Систем за управување со инвентар
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Безбедно чување на токени (iOS Keychain / Android Keystore)
+  flutter_secure_storage: ^9.0.0
+
+  # HTTP барања кон backend API
+  http: ^1.2.0
+
+  # QR скенирање
+  mobile_scanner: ^5.0.0
+
+  # Навигација
+  go_router: ^13.0.0
+
+  # Локална база за offline режим
+  sqflite: ^2.3.0
+
+  # Патеки до датотеки
+  path_provider: ^2.1.0
+
+  # Икони
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true

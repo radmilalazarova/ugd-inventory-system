@@ -21,3 +21,4 @@ C:\Users\Andrej\source\repos\ugd-inventory-system\backend\UGD.Inventory.Core\obj
 C:\Users\Andrej\source\repos\ugd-inventory-system\backend\UGD.Inventory.Core\obj\Debug\net8.0\refint\UGD.Inventory.Core.dll
 C:\Users\Andrej\source\repos\ugd-inventory-system\backend\UGD.Inventory.Core\obj\Debug\net8.0\UGD.Inventory.Core.pdb
 C:\Users\Andrej\source\repos\ugd-inventory-system\backend\UGD.Inventory.Core\obj\Debug\net8.0\ref\UGD.Inventory.Core.dll
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Core\obj\Debug\net8.0\UGD.Inventory.Core.sourcelink.json

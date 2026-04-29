@@ -33,3 +33,4 @@ C:\Users\Andrej\source\repos\ugd-inventory-system\backend\UGD.Inventory.Infrastr
 C:\Users\Andrej\source\repos\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.pdb
 C:\Users\Andrej\source\repos\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.genruntimeconfig.cache
 C:\Users\Andrej\source\repos\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\ref\UGD.Inventory.Infrastructure.dll
+C:\Users\rlaza\ugd-inventory-system\backend\UGD.Inventory.Infrastructure\obj\Debug\net8.0\UGD.Inventory.Infrastructure.sourcelink.json
