@@ -1,23 +1,469 @@
-﻿// Minimalni komentari: Osnovna komponenta za prikaz na sredstva
-function AssetsPage() {
-    return (
-        <div className="page-container">
-            <header style={{ marginBottom: "2rem" }}>
-                <h1 style={{ color: "#1e3a5f", marginBottom: "1rem" }}>Средства</h1>
-                <p style={{ color: "#64748b" }}>Преглед и управување со инвентарот на УГД.</p>
-            </header>
+﻿// src/pages/AssetsPage.jsx
+// Glavna stranica za prikaz i upravuvanje so sredstva (Assets)
+import { useState, useEffect } from "react";
+import { getAssets, deleteAsset } from "../services/assetService";
+import { useAuth } from "../hooks/useAuth";
+import QrCodeModal from "../components/QrCodeModal";
 
-            <section style={{
-                background: "#ffffff",
-                padding: "1.5rem",
-                borderRadius: "8px",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
+function AssetsPage() {
+    // --- DEFINIRANJE NA SOSTOJBA (STATE) ---
+    const { user } = useAuth(); // Podatoci za najaveniot korisnik od Auth kontekstot
+    const [assets, setAssets] = useState([]); // Lista na sredstva vchitana od API
+    const [isLoading, setIsLoading] = useState(true); // Indikator za vchituvanje (loading spinner)
+    const [error, setError] = useState(null); // Chuva poraka ako povikot kon API ne uspee
+    const [search, setSearch] = useState(""); // Vrednost od poleto za prebaruvanje
+    const [statusFilter, setStatusFilter] = useState(""); // Izbran status od dropdown menito
+    const [showForm, setShowForm] = useState(false); // Kontrola za prikaz na modalot za dodavanje
+    const [selectedAssetForQr, setSelectedAssetForQr] = useState(null); // Go chuva objektot na sredstvoto za koe treba da se generira QR kod
+    const [selectedForBatch, setSelectedForBatch] = useState([]); // Niza od ID-a na sredstva selektirani za grupna akcija (batch processing)
+
+    // Proverka na ulogi: Samo Admin i Staff mozat da pravat promeni (Add/Delete)
+    const isAdminOrStaff =
+        user?.roles?.includes("Inventory-Admin") ||
+        user?.roles?.includes("Inventory-Staff");
+
+    // --- EFEKTI (EFFECTS) ---
+    // Se povikuva samo ednash pri montiranje na komponentata
+    useEffect(() => {
+        fetchAssets();
+    }, []);
+
+    // Funkcija za zemanje na podatocite od bekenot
+    const fetchAssets = async () => {
+        try {
+            setIsLoading(true);
+            const data = await getAssets(); // Povik do asertService.js
+            setAssets(data); // Polnenje na niza so sredstva
+        } catch (err) {
+            setError("Greshka pri vcituvanje na sredstvata.");
+        } finally {
+            setIsLoading(false); // Iskluchuvanje na loading porakata
+        }
+    };
+
+    // Funkcija za brishenje na sredstvo
+    const handleDelete = async (id) => {
+        if (!window.confirm("Dali si siguren deka sakash da go izbrishes ova sredstvo?"))
+            return;
+        try {
+            await deleteAsset(id);
+            setAssets((prev) => prev.filter((a) => a.id !== id));
+        } catch {
+            alert("Greshka pri brishenje.");
+        }
+    };
+
+    // Funkcija za grupno pechatenje na QR kodovi za selektiranite sredstva
+    const handleBatchPrint = () => {
+        const selectedAssets = assets.filter((a) => selectedForBatch.includes(a.id));
+
+        const printWindow = window.open("", "_blank");
+        printWindow.document.write(`
+    <html>
+      <head>
+        <title>Batch Print QR Кодови</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+          .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+          .qr-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            page-break-inside: avoid;
+          }
+          .qr-placeholder {
+            width: 150px; height: 150px;
+            background: #f1f5f9;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 12px; color: #94a3b8;
+          }
+          .inv-number { font-weight: 700; font-size: 14px; letter-spacing: 0.05em; }
+          .asset-name { font-size: 12px; color: #64748b; margin: 4px 0; }
+          .location { font-size: 11px; color: #94a3b8; }
+          .ugd { font-size: 10px; color: #94a3b8; margin-top: 8px; }
+          @media print {
+            .grid { grid-template-columns: repeat(3, 1fr); }
+          }
+        </style>
+      </head>
+      <body>
+        <h2 style="text-align:center; color:#1e3a5f; margin-bottom:20px;">
+          УГД Инвентар - QR Кодови
+        </h2>
+        <div class="grid">
+          ${selectedAssets.map((asset) => `
+            <div class="qr-card">
+              <div class="qr-placeholder">
+                QR: ${asset.inventoryNumber}
+              </div>
+              <div class="inv-number">${asset.inventoryNumber}</div>
+              <div class="asset-name">${asset.name}</div>
+              <div class="location">${asset.locationName}</div>
+              <div class="ugd">Универзитет Гоце Делчев - Штип</div>
+            </div>
+          `).join("")}
+        </div>
+        <script>window.onload = () => window.print();</script>
+      </body>
+    </html>
+  `);
+        printWindow.document.close();
+    };
+
+    // --- LOGIKA ZA FILTRIRANJE NA KLIENTOT ---
+    // Ova se izvrshuva pri sekoja promena na 'search' ili 'statusFilter'
+    const filtered = assets.filter((a) => {
+        const matchSearch =
+            a.name.toLowerCase().includes(search.toLowerCase()) ||
+            a.inventoryNumber.toLowerCase().includes(search.toLowerCase());
+        const matchStatus = statusFilter ? a.status === statusFilter : true;
+        return matchSearch && matchStatus;
+    });
+
+    return (
+        <div>
+            {/* --- HEADER SEKCIJA --- */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+                <div>
+                    <h1 style={{ color: "#1e3a5f", margin: 0 }}>Средства</h1>
+                    <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
+                        Преглед и управување со инвентарот на УГД.
+                    </p>
+                </div>
+                {/* Prikazhi go kopcheto samo ako korisnikot ima uloga */}
+                {isAdminOrStaff && (
+                    <button
+                        onClick={() => setShowForm(true)}
+                        style={{
+                            background: "#1e40af", color: "white", border: "none",
+                            padding: "0.6rem 1.2rem", borderRadius: "6px",
+                            cursor: "pointer", fontWeight: "600",
+                        }}
+                    >
+                        + Додавање средство
+                    </button>
+                )}
+            </div>
+
+            {/* --- KONTROLI ZA FILTRIRANJE --- */}
+            <div style={{ display: "flex", gap: "1rem", marginBottom: "1rem" }}>
+                <input
+                    type="text"
+                    placeholder="Пребарувај по име или инвентарен број..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    style={{
+                        flex: 1, padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
+                        borderRadius: "6px", fontSize: "0.9rem",
+                    }}
+                />
+                <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    style={{
+                        padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
+                        borderRadius: "6px", fontSize: "0.9rem",
+                    }}
+                >
+                    <option value="">Сите статуси</option>
+                    <option value="New">Ново</option>
+                    <option value="Good">Исправно</option>
+                    <option value="Damaged">Оштетено</option>
+                    <option value="WriteOff">Отпишано</option>
+                </select>
+            </div>
+
+            {/* Batch Print - OVDE */}
+            {selectedForBatch.length > 0 && (
+                <div style={{ marginBottom: "1rem" }}>
+                    <button
+                        onClick={handleBatchPrint}
+                        style={{
+                            background: "#0f766e",
+                            color: "white",
+                            border: "none",
+                            padding: "0.6rem 1.2rem",
+                            borderRadius: "6px",
+                            cursor: "pointer",
+                            fontWeight: "600",
+                        }}
+                    >
+                        Печати QR кодови за {selectedForBatch.length} средства
+                    </button>
+                </div>
+            )}
+
+            {/* --- TABELA SO PODATOCI --- */}
+            <div style={{ background: "white", borderRadius: "8px", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", overflow: "hidden", overflowX: "auto" }}>
+                {isLoading ? (
+                    <p style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>Вчитување...</p>
+                ) : error ? (
+                    <p style={{ textAlign: "center", padding: "2rem", color: "#dc2626" }}>{error}</p>
+                ) : filtered.length === 0 ? (
+                    <p style={{ textAlign: "center", padding: "2rem", color: "#94a3b8" }}>Нема средства за приказ.</p>
+                ) : (
+                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                        <thead>
+                            <tr style={{ background: "#f1f5f9", borderBottom: "2px solid #e2e8f0" }}>
+                             <th style={thStyle}>
+                              <input type="checkbox" onChange={(e) => {
+                               if (e.target.checked) {
+                               setSelectedForBatch(filtered.map((a) => a.id));
+                               } else {
+                                setSelectedForBatch([]);
+                               }
+                               }}
+                               checked={selectedForBatch.length === filtered.length && filtered.length > 0}
+                              />
+                              </th>
+                                <th style={thStyle}>Инв. Број</th>
+                                <th style={thStyle}>Име</th>
+                                <th style={thStyle}>Категорија</th>
+                                <th style={thStyle}>Локација</th>
+                                <th style={thStyle}>Вработен</th>
+                                <th style={thStyle}>Статус</th>
+                                <th style={thStyle}>QR</th>
+                                {isAdminOrStaff && <th style={thStyle}>Акции</th>}
+                            </tr>
+                        </thead>
+                                    <tbody>
+                                        {filtered.map((asset) => (
+                                            <tr key={asset.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                                                <td style={tdStyle}>
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={selectedForBatch.includes(asset.id)}
+                                                        onChange={(e) => {
+                                                            if (e.target.checked) {
+                                                                setSelectedForBatch((prev) => [...prev, asset.id]);
+                                                            } else {
+                                                                setSelectedForBatch((prev) => prev.filter((id) => id !== asset.id));
+                                                            }
+                                                        }}
+                                                    />
+                                                </td>
+                                                <td style={tdStyle}>{asset.inventoryNumber}</td>
+                                                <td style={tdStyle}>{asset.name}</td>
+                                                <td style={tdStyle}>{asset.categoryName}</td>
+                                                <td style={tdStyle}>{asset.locationName}</td>
+                                                <td style={tdStyle}>{asset.employeeName ?? "Magacin"}</td>
+                                                <td style={tdStyle}>
+                                                    <span style={{
+                                                        padding: "0.2rem 0.6rem", borderRadius: "999px",
+                                                        fontSize: "0.8rem", fontWeight: "600",
+                                                        background: statusColor(asset.status).bg,
+                                                        color: statusColor(asset.status).text,
+                                                    }}>
+                                                        {statusLabel(asset.status)}
+                                                    </span>
+                                                </td>
+                                                {/* QR kopce */}
+                                                <td style={tdStyle}>
+                                                    <button
+                                                        onClick={() => setSelectedAssetForQr(asset)}
+                                                        style={{
+                                                            background: "#0f766e",
+                                                            color: "white",
+                                                            border: "none",
+                                                            padding: "0.3rem 0.7rem",
+                                                            borderRadius: "4px",
+                                                            cursor: "pointer",
+                                                            fontSize: "0.8rem",
+                                                        }}
+                                                    >
+                                                        QR
+                                                    </button>
+                                                </td>
+                                                {isAdminOrStaff && (
+                                                    <td style={tdStyle}>
+                                                        <button
+                                                            onClick={() => handleDelete(asset.id)}
+                                                            style={{
+                                                                background: "#dc2626",
+                                                                color: "white",
+                                                                border: "none",
+                                                                padding: "0.3rem 0.7rem",
+                                                                borderRadius: "4px",
+                                                                cursor: "pointer",
+                                                                fontSize: "0.8rem",
+                                                            }}
+                                                        >
+                                                            Избриши
+                                                        </button>
+                                                    </td>
+                                                )}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                    </table>
+                )}
+            </div>
+
+            {/* --- PRIKAZ NA MODALOT ZA DODAVANJE --- */}
+            {showForm && (
+                <AddAssetModal
+                    onClose={() => setShowForm(false)}
+                    onSaved={() => { setShowForm(false); fetchAssets(); }}
+                />
+            )}
+            {selectedAssetForQr && (
+                <QrCodeModal
+                    asset={selectedAssetForQr}
+                    onClose={() => setSelectedAssetForQr(null)}
+                />
+            )}
+        </div>
+    );
+}
+
+// --- POMOSHNI FUNKCII I STILOVI ---
+
+function statusLabel(status) {
+    const map = { New: "Ново", Good: "Исправно", Damaged: "Оштетено", WriteOff: "Отпишано" };
+    return map[status] ?? status;
+}
+
+function statusColor(status) {
+    const map = {
+        New: { bg: "#dbeafe", text: "#1e40af" },
+        Good: { bg: "#dcfce7", text: "#166534" },
+        Damaged: { bg: "#fef9c3", text: "#854d0e" },
+        WriteOff: { bg: "#fee2e2", text: "#991b1b" },
+    };
+    return map[status] ?? { bg: "#f1f5f9", text: "#475569" };
+}
+
+const thStyle = { padding: "0.75rem 1rem", textAlign: "left", fontSize: "0.85rem", fontWeight: "600", color: "#475569" };
+const tdStyle = { padding: "0.75rem 1rem", fontSize: "0.9rem", color: "#1e293b" };
+
+// --- KOMPONENTA ZA MODALOT (ADD ASSET FORM) ---
+
+function AddAssetModal({ onClose, onSaved }) {
+    // Sostojba na formata - site polinja koi gi ochekuva DTO-to na bekenot
+    const [form, setForm] = useState({
+        name: "",
+        description: "",
+        inventoryNumber: "",
+        purchaseDate: "",
+        purchaseValue: "",
+        supplier: "",
+        categoryId: "",
+        locationId: "",
+        employeeId: "",
+    });
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState(null);
+
+    // Funkcija za sledenje na promeni vo input polinjata
+    const handleChange = (e) => {
+        setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    };
+
+    // Glavna funkcija za usnimuvanje na novo sredstvo
+    const handleSubmit = async () => {
+        // Osnovna validacija na front-end
+        if (!form.name || !form.purchaseDate || !form.categoryId || !form.locationId) {
+            setError("Ime, datum na nabavka, kategorija i lokacija se zadolzitelni.");
+            return;
+        }
+
+        try {
+            setIsSubmitting(true);
+            const { createAsset } = await import("../services/assetService");
+
+            // Mapiranje na formata kon DTO objektot (konverzija na tipovi)
+            await createAsset({
+                name: form.name,
+                description: form.description || null,
+                inventoryNumber: form.inventoryNumber || null,
+                purchaseDate: new Date(form.purchaseDate).toISOString(),
+                purchaseValue: form.purchaseValue ? parseFloat(form.purchaseValue) : null,
+                supplier: form.supplier || null,
+                categoryId: parseInt(form.categoryId),
+                locationId: parseInt(form.locationId),
+                employeeId: form.employeeId ? parseInt(form.employeeId) : null,
+            });
+
+            onSaved(); // Zatvori modal i osvezhi tabela
+        } catch {
+            setError("Greshka pri zacuvuvanje. Proveri gi podatocite.");
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+        <div style={{
+            position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)",
+            display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000,
+        }}>
+            <div style={{
+                background: "white", borderRadius: "12px", padding: "2rem",
+                width: "500px", maxHeight: "90vh", overflowY: "auto",
             }}>
-                {/* Tuka ke dojde tabelata so podatoci */}
-                <p style={{ textAlign: "center", color: "#94a3b8", padding: "2rem" }}>
-                    Листата на сите средства ќе биде прикажана овде по поврзување со API-то.
-                </p>
-            </section>
+                <h2 style={{ color: "#1e3a5f", marginTop: 0 }}>Dodaj Novo Sredstvo</h2>
+
+                {error && (
+                    <p style={{ color: "#dc2626", background: "#fee2e2", padding: "0.5rem", borderRadius: "4px" }}>
+                        {error}
+                    </p>
+                )}
+
+                {/* Generiranje na input polinja preku niza за pomalku kod */}
+                {[
+                    { label: "Име *", name: "name", type: "text" },
+                    { label: "Опис", name: "description", type: "text" },
+                    { label: "Инвентарен број", name: "inventoryNumber", type: "text" },
+                    { label: "Датум на набавка *", name: "purchaseDate", type: "date" },
+                    { label: "Набавна вредност", name: "purchaseValue", type: "number" },
+                    { label: "Добавувач", name: "supplier", type: "text" },
+                    { label: "Category ID *", name: "categoryId", type: "number" },
+                    { label: "Location ID *", name: "locationId", type: "number" },
+                    { label: "Employee ID", name: "employeeId", type: "number" },
+                ].map((field) => (
+                    <div key={field.name} style={{ marginBottom: "1rem" }}>
+                        <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
+                            {field.label}
+                        </label>
+                        <input
+                            type={field.type}
+                            name={field.name}
+                            value={form[field.name]}
+                            onChange={handleChange}
+                            style={{
+                                width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1",
+                                borderRadius: "6px", fontSize: "0.9rem", boxSizing: "border-box",
+                            }}
+                        />
+                    </div>
+                ))}
+
+                <div style={{ display: "flex", gap: "1rem", marginTop: "1.5rem" }}>
+                    <button
+                        onClick={handleSubmit}
+                        disabled={isSubmitting}
+                        style={{
+                            flex: 1, background: "#1e40af", color: "white", border: "none",
+                            padding: "0.75rem", borderRadius: "6px", cursor: "pointer", fontWeight: "600",
+                        }}
+                    >
+                        {isSubmitting ? "Zacuvuvanje..." : "Zacuvaj"}
+                    </button>
+                    <button
+                        onClick={onClose}
+                        style={{
+                            flex: 1, background: "#f1f5f9", color: "#475569",
+                            border: "1px solid #cbd5e1", padding: "0.75rem", borderRadius: "6px",
+                            cursor: "pointer",
+                        }}
+                    >
+                        Откажи
+                    </button>
+                </div>
+            </div>
         </div>
     );
 }

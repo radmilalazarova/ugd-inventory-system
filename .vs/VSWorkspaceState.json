@@ -3,8 +3,12 @@
     "",
     "\\backend",
     "\\backend\\UGD.Inventory.API",
-    "\\backend\\UGD.Inventory.Core"
+    "\\backend\\UGD.Inventory.API\\Services",
+    "\\backend\\UGD.Inventory.Core",
+    "\\frontend",
+    "\\frontend\\src",
+    "\\frontend\\src\\config"
   ],
-  "SelectedNode": "\\backend\\UGD.Inventory.API\\appsettings.Development.json",
+  "SelectedNode": "\\frontend\\src\\config\\mockAuth.js",
   "PreviewInSolutionExplorer": false
 }

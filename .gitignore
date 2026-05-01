@@ -2,14 +2,13 @@
 # .NET 8 BACKEND
 # ============================================
 
-# Build output папки — се генерираат автоматски
-backend/bin/
-backend/obj/
+# .NET build
+bin/
+obj/
 
-# Visual Studio локални датотеки
-backend/*.user
-backend/.vs/
-backend/**/.vs/
+# Visual Studio
+.vs/
+*.user
 
 # НАЈВАЖНО: оваа датотека содржи лозинки за база
 # и API клучеви — НИКОГАШ да не оди на GitHub!

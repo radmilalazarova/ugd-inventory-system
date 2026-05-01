@@ -30,6 +30,9 @@ builder.Services.AddCors(options =>
     });
 });
 
+// ─── QR Code Service ─────────────────────────────────────────────
+builder.Services.AddScoped<IQrCodeService, QrCodeService>();
+
 // ─── Controllers ────────────────────────────────────────────────
 builder.Services.AddControllers();
 // ─── Entity Framework / Baza ────────────────────────────────────

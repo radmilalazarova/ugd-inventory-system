@@ -1,4 +1,4 @@
-// src/components/Navbar.jsx
+﻿// src/components/Navbar.jsx
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
@@ -37,7 +37,7 @@ function Navbar() {
       height: "50px",
     }}>
       <span style={{ fontWeight: "bold", fontSize: "1.1rem" }}>
-        UGD Inventar
+        УГД Инвентар
       </span>
       <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <span style={{ fontSize: "0.9rem" }}>{user?.name}</span>
@@ -53,7 +53,7 @@ function Navbar() {
             fontSize: "0.9rem"
           }}
         >
-          Odjavi se
+          Одјави се
         </button>
       </div>
     </nav>
