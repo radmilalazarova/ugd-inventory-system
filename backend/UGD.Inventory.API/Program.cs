@@ -4,6 +4,7 @@ using Microsoft.OpenApi.Models;
 using Serilog;
 using UGD.Inventory.API.Services;
 using UGD.Inventory.Infrastructure.Data;
+using UGD.Inventory.API.Hubs;
 
 // ─── Serilog логирање ───────────────────────────────────────────
 Log.Logger = new LoggerConfiguration()
@@ -32,6 +33,9 @@ builder.Services.AddCors(options =>
 
 // ─── QR Code Service ─────────────────────────────────────────────
 builder.Services.AddScoped<IQrCodeService, QrCodeService>();
+
+// ─── SignalR ─────────────────────────────────────────────────────
+builder.Services.AddSignalR();
 
 // ─── Controllers ────────────────────────────────────────────────
 builder.Services.AddControllers();
@@ -103,6 +107,8 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();  // Прво автентикација
 app.UseAuthorization();   // Потоа авторизација
 app.MapControllers();
+// ─── SignalR Hub endpoint ────────────────────────────────────────
+app.MapHub<CensusHub>("/hubs/census");
 
 Log.Information("УГД Инвентар API стартува...");
 app.Run();

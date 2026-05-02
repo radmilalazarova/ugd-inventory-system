@@ -1,14 +1,12 @@
 {
   "ExpandedNodes": [
     "",
-    "\\backend",
-    "\\backend\\UGD.Inventory.API",
-    "\\backend\\UGD.Inventory.API\\Services",
-    "\\backend\\UGD.Inventory.Core",
     "\\frontend",
     "\\frontend\\src",
-    "\\frontend\\src\\config"
+    "\\frontend\\src\\components",
+    "\\frontend\\src\\pages",
+    "\\frontend\\src\\services"
   ],
-  "SelectedNode": "\\frontend\\src\\config\\mockAuth.js",
+  "SelectedNode": "\\frontend\\src\\pages\\AssetsPage.jsx",
   "PreviewInSolutionExplorer": false
 }
