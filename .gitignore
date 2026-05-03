@@ -10,6 +10,8 @@ obj/
 .vs/
 *.user
 
+**/firebase-adminsdk.json
+
 # НАЈВАЖНО: оваа датотека содржи лозинки за база
 # и API клучеви — НИКОГАШ да не оди на GitHub!
 backend/appsettings.Development.json

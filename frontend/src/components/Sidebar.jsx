@@ -32,6 +32,11 @@ const allNavItems = [
         label: "Попис",
         roles: ["Inventory-Admin", "Inventory-Commission"],
     },
+    {
+        path: "/reports",
+        label: "Извштаи",
+        roles: ["Inventory-Admin", "Inventory-Manager", "Inventory-Staff"],
+    },
 ];
 
 function Sidebar() {

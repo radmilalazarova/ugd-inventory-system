@@ -21,15 +21,18 @@ public class CensusController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IRoleService _roleService;
     private readonly IHubContext<CensusHub> _hubContext;
+    private readonly INotificationService _notificationService;
 
     public CensusController(
         AppDbContext context,
         IRoleService roleService,
-        IHubContext<CensusHub> hubContext)
+        IHubContext<CensusHub> hubContext,
+        INotificationService notificationService)
     {
         _context = context;
         _roleService = roleService;
         _hubContext = hubContext;
+        _notificationService = notificationService;
     }
 
     // GET /api/census - Lista na site popisi
@@ -245,6 +248,18 @@ public class CensusController : ControllerBase
 
         await _context.SaveChangesAsync();
 
+        // Prati notifikacija do site clenovi na komisijata
+        await _notificationService.SendToTopicAsync(
+            "inventory-commission",
+            "Popisot e zavrsen",
+            $"Popisot za {census.Year} godina e uspesno zavrsen.",
+            new Dictionary<string, string>
+            {
+        { "censusId", census.Id.ToString() },
+        { "type", "census_completed" }
+            }
+        );
+
         // Isprati real-time update do site klienti koi go gledaat ovoj popis
         var totalAssets = await _context.Assets.CountAsync();
         var scannedAssets = await _context.CensusItems
@@ -260,16 +275,32 @@ public class CensusController : ControllerBase
             : 0;
 
         await _hubContext.Clients.Group($"census-{dto.CensusId}")
-            .SendAsync("CensusProgressUpdated", new
-            {
-                censusId = dto.CensusId,
-                totalAssets,
-                scannedAssets,
-                foundAssets,
-                missingAssets,
-                damagedAssets,
-                progressPercent
-            });
+    .SendAsync("CensusProgressUpdated", new
+    {
+        censusId = dto.CensusId,
+        totalAssets,
+        scannedAssets,
+        foundAssets,
+        missingAssets,
+        damagedAssets,
+        progressPercent
+    });
+
+        // Ako sredstvoto e osteteno - prati notifikacija do Admin
+        if (dto.Status == "Damaged")
+        {
+            await _notificationService.SendToTopicAsync(
+                "inventory-admin",
+                "Osteteno sredstvo pri popis",
+                $"Sredstvoto {asset.Name} e konstatirano kako osteteno pri popis.",
+                new Dictionary<string, string>
+                {
+            { "assetId", asset.Id.ToString() },
+            { "censusId", dto.CensusId.ToString() },
+            { "type", "asset_damaged" }
+                }
+            );
+        }
 
         return Ok(new { message = "Sredstvoto e skenirano." });
     }

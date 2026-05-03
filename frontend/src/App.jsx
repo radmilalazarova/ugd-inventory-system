@@ -1,4 +1,4 @@
-// src/App.jsx
+﻿// src/App.jsx
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
@@ -11,6 +11,7 @@ import CategoriesPage from "./pages/CategoriesPage";
 import EmployeesPage from "./pages/EmployeesPage";
 import CensusPage from "./pages/CensusPage";
 import UnauthorizedPage from "./pages/UnauthorizedPage";
+import ReportsPage from "./pages/ReportsPage";
 
 function App() {
     return (
@@ -74,6 +75,16 @@ function App() {
                     element={
                         <ProtectedRoute roles={["Inventory-Admin", "Inventory-Commission"]}>
                             <Layout><CensusPage /></Layout>
+                        </ProtectedRoute>
+                    }
+                />
+
+                {/* Дефинирање на патеката за извештаи со заштита и проверка на кориснички улоги */}
+                <Route
+                    path="/reports"
+                    element={
+                        <ProtectedRoute roles={["Inventory-Admin", "Inventory-Manager", "Inventory-Staff"]}>
+                            <Layout><ReportsPage /></Layout>
                         </ProtectedRoute>
                     }
                 />

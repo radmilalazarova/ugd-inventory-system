@@ -5,6 +5,8 @@ using Serilog;
 using UGD.Inventory.API.Services;
 using UGD.Inventory.Infrastructure.Data;
 using UGD.Inventory.API.Hubs;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 
 // ─── Serilog логирање ───────────────────────────────────────────
 Log.Logger = new LoggerConfiguration()
@@ -15,8 +17,22 @@ Log.Logger = new LoggerConfiguration()
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
+// ─── Firebase Admin SDK ──────────────────────────────────────────
+#pragma warning disable CS0618
+FirebaseApp.Create(new AppOptions
+{
+    Credential = GoogleCredential.FromFile("firebase-adminsdk.json")
+});
+#pragma warning restore CS0618
+
 // ─── Azure AD автентикација ─────────────────────────────────────
 builder.Services.AddMicrosoftIdentityWebApiAuthentication(builder.Configuration);
+
+// ─── Notification Service ────────────────────────────────────────
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
+// ─── Report Service ──────────────────────────────────────────────
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // ─── CORS (дозволи React апликацијата да прави барања) ──────────
 builder.Services.AddCors(options =>
