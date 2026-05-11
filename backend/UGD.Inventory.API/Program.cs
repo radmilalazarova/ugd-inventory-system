@@ -119,6 +119,24 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Безбедносни HTTP headers
+app.Use(async (context, next) =>
+{
+    // Спречи clickjacking напади
+    context.Response.Headers.Append(
+        "X-Frame-Options", "DENY");
+
+    // Спречи MIME type sniffing
+    context.Response.Headers.Append(
+        "X-Content-Type-Options", "nosniff");
+
+    // Строга HTTPS политика
+    context.Response.Headers.Append(
+        "Strict-Transport-Security",
+        "max-age=31536000; includeSubDomains");
+
+    await next();
+});
 app.UseCors("AllowFrontend");
 app.UseAuthentication();  // Прво автентикација
 app.UseAuthorization();   // Потоа авторизација

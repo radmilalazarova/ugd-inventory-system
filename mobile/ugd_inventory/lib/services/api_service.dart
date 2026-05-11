@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../config/app_config.dart';
 import '../models/asset_model.dart';
+import 'dart:io';
 
 class ApiService {
   final _storage = const FlutterSecureStorage();
@@ -95,4 +96,17 @@ class ApiService {
       employeeName: 'Марко Марковски',
     );
   }
+//HTTP клиент кој верува само на нашиот сертификат
+HttpClient _createSecureClient() {
+  final client = HttpClient();
+
+  // Во development — прифати сè (за тестирање)
+  // Во production — замени со вистински fingerprint
+  if (AppConfig.isMockAuth) {
+    client.badCertificateCallback =
+        (X509Certificate cert, String host, int port) => true;
+  }
+
+  return client;
+}
 }

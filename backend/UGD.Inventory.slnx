@@ -2,4 +2,5 @@
   <Project Path="UGD.Inventory.API/UGD.Inventory.API.csproj" />
   <Project Path="UGD.Inventory.Core/UGD.Inventory.Core.csproj" />
   <Project Path="UGD.Inventory.Infrastructure/UGD.Inventory.Infrastructure.csproj" />
+  <Project Path="UGD.Inventory.Tests/UGD.Inventory.Tests.csproj" />
 </Solution>
