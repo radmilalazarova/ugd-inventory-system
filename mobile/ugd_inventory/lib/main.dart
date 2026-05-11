@@ -7,10 +7,23 @@ import 'package:flutter/material.dart';
 import 'services/auth_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
+import 'package:firebase_core/firebase_core.dart';       
+import 'services/notification_service.dart';             
 
-void main() {
-  // runApp стартува ја апликацијата со UGDInventoryApp
-  // како root Widget
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Обиди се да иницијализираш Firebase
+  try {
+    await Firebase.initializeApp();
+    debugPrint('✅ Firebase иницијализиран успешно');
+    await NotificationService().initialize();
+    debugPrint('✅ NotificationService иницијализиран');
+  } catch (e) {
+    // Прикажи ја грешката за да знаеме što се случува
+    debugPrint('❌ Firebase грешка: $e');
+  }
+
   runApp(const UGDInventoryApp());
 }
 

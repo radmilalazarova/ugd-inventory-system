@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "993616432149",
+    "project_id": "ugd-inventory",
+    "storage_bucket": "ugd-inventory.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993616432149:android:8a695797b300b120bcd21c",
+        "android_client_info": {
+          "package_name": "mk.ugd.ugd_inventory"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPo_MBuiwz6mLLeJNMYRQiftN9xQRvR0g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
