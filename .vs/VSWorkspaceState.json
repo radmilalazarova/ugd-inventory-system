@@ -2,15 +2,13 @@
   "ExpandedNodes": [
     "",
     "\\backend\\UGD.Inventory.API",
-    "\\backend\\UGD.Inventory.API\\Controllers",
-    "\\backend\\UGD.Inventory.API\\Hubs",
+    "\\backend\\UGD.Inventory.API\\Services",
     "\\backend\\UGD.Inventory.Core",
-    "\\backend\\UGD.Inventory.Core\\DTOs",
+    "\\backend\\UGD.Inventory.Core\\Entities",
     "\\frontend",
     "\\frontend\\src",
-    "\\frontend\\src\\hooks",
     "\\frontend\\src\\pages"
   ],
-  "SelectedNode": "\\frontend\\src\\pages\\CensusPage.jsx",
+  "SelectedNode": "\\frontend\\src\\pages\\LocationsPage.jsx",
   "PreviewInSolutionExplorer": false
 }

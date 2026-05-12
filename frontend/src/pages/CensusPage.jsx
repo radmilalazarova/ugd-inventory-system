@@ -32,7 +32,7 @@ function CensusPage() {
             const data = await getCensuses();
             setCensuses(data);
         } catch {
-            setError("Greshka pri vcituvanje na popisite.");
+            setError("Грешка при вчитување на пописите.");
         } finally {
             setIsLoading(false);
         }
@@ -64,14 +64,14 @@ function CensusPage() {
     };
 
     const handleCompleteCensus = async (id) => {
-        if (!window.confirm("Dali si siguren deka sakash da go zavrsish popisot?"))
+        if (!window.confirm("Дали си сигурен дека сакаш да го завршиш пописот?"))
             return;
         try {
             await completeCensus(id);
             fetchCensuses();
             setSelectedCensus(null);
         } catch {
-            alert("Greshka pri zavrsuvanje na popisot.");
+            alert("Грешка при вчитување на пописот.");
         }
     };
 
@@ -80,9 +80,9 @@ function CensusPage() {
             {/* Header */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                 <div>
-                    <h1 style={{ color: "#1e3a5f", margin: 0 }}>Popis</h1>
+                    <h1 style={{ color: "#1e3a5f", margin: 0 }}>Попис</h1>
                     <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
-                        Aktivni popisni listi i proverka na sostojba.
+                        Активни пописни листи и проверка на состојба.
                     </p>
                 </div>
                 {isAdmin && (
@@ -94,7 +94,7 @@ function CensusPage() {
                             cursor: "pointer", fontWeight: "600",
                         }}
                     >
-                        + Nov Popis
+                        + Нов попис
                     </button>
                 )}
             </div>
@@ -105,7 +105,7 @@ function CensusPage() {
                     background: "white", borderRadius: "8px", padding: "1.5rem",
                     boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
                 }}>
-                    <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Kreiraj Nov Popis</h2>
+                    <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Креирај нов попис</h2>
                     <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
                         <input
                             type="number"
@@ -124,7 +124,7 @@ function CensusPage() {
                                 padding: "0.5rem 1.2rem", borderRadius: "6px", cursor: "pointer",
                             }}
                         >
-                            Kreiraj
+                            Креирај
                         </button>
                         <button
                             onClick={() => setShowCreateForm(false)}
@@ -134,7 +134,7 @@ function CensusPage() {
                                 borderRadius: "6px", cursor: "pointer",
                             }}
                         >
-                            Otkazi
+                            Откажи
                         </button>
                     </div>
                 </div>
@@ -147,7 +147,7 @@ function CensusPage() {
                 <p style={{ textAlign: "center", color: "#dc2626" }}>{error}</p>
             ) : censuses.length === 0 ? (
                 <p style={{ textAlign: "center", color: "#94a3b8", padding: "2rem" }}>
-                    Nema popisi. Kreirajte nov popis.
+                    Нема пописи. Креирајте нов попис.
                 </p>
             ) : (
                 <div style={{ display: "grid", gap: "1rem", marginBottom: "1.5rem" }}>
@@ -165,7 +165,7 @@ function CensusPage() {
                             {/* Header na popis */}
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
                                 <div>
-                                    <h2 style={{ margin: 0, color: "#1e3a5f" }}>Popis {census.year}</h2>
+                                    <h2 style={{ margin: 0, color: "#1e3a5f" }}>Попис {census.year}</h2>
                                     <span style={{
                                         display: "inline-block", marginTop: "0.25rem",
                                         padding: "0.2rem 0.6rem", borderRadius: "999px",
@@ -173,7 +173,7 @@ function CensusPage() {
                                         background: census.status === "Active" ? "#dcfce7" : "#f1f5f9",
                                         color: census.status === "Active" ? "#166534" : "#475569",
                                     }}>
-                                        {census.status === "Active" ? "Aktiven" : "Zavrsen"}
+                                        {census.status === "Active" ? "Активен" : "Завршен"}
                                     </span>
                                 </div>
                                 {isAdmin && census.status === "Active" && (
@@ -184,7 +184,7 @@ function CensusPage() {
                                             padding: "0.5rem 1rem", borderRadius: "6px", cursor: "pointer",
                                         }}
                                     >
-                                        Zavrsi Popis
+                                        Заврши Попис
                                     </button>
                                 )}
                             </div>
@@ -192,7 +192,7 @@ function CensusPage() {
                             {/* Progress bar */}
                             <div style={{ marginBottom: "0.5rem" }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
-                                    <span style={{ fontSize: "0.85rem", color: "#475569" }}>Napredok</span>
+                                    <span style={{ fontSize: "0.85rem", color: "#475569" }}>Напредок</span>
                                     <span style={{ fontSize: "0.85rem", fontWeight: "600", color: "#1e3a5f" }}>
                                         {census.progressPercent}%
                                     </span>
@@ -210,10 +210,10 @@ function CensusPage() {
                             {/* Statistiki */}
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.5rem", marginTop: "1rem" }}>
                                 {[
-                                    { label: "Vkupno", value: census.totalAssets, color: "#1e40af", bg: "#dbeafe" },
-                                    { label: "Skenirani", value: census.scannedAssets, color: "#166534", bg: "#dcfce7" },
-                                    { label: "Nedostasuvaat", value: census.missingAssets, color: "#991b1b", bg: "#fee2e2" },
-                                    { label: "Osteteni", value: census.damagedAssets, color: "#854d0e", bg: "#fef9c3" },
+                                    { label: "Вкупно", value: census.totalAssets, color: "#1e40af", bg: "#dbeafe" },
+                                    { label: "Скенирани", value: census.scannedAssets, color: "#166534", bg: "#dcfce7" },
+                                    { label: "Недостасуваат", value: census.missingAssets, color: "#991b1b", bg: "#fee2e2" },
+                                    { label: "Оштетени", value: census.damagedAssets, color: "#854d0e", bg: "#fef9c3" },
                                 ].map((stat) => (
                                     <div key={stat.label} style={{
                                         background: stat.bg, borderRadius: "6px",
@@ -239,10 +239,10 @@ function CensusPage() {
 
                     {/* Skenirani sredstva */}
                     <div style={{ background: "white", borderRadius: "8px", padding: "1.5rem", boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
-                        <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Skenirani Sredstva</h2>
+                        <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Скренирани Средства</h2>
                         {censusItems.length === 0 ? (
                             <p style={{ color: "#94a3b8", textAlign: "center", padding: "1rem" }}>
-                                Nema skenirani sredstva.
+                                Нема скенирани средства.
                             </p>
                         ) : (
                             censusItems.map((item) => (
@@ -269,10 +269,10 @@ function CensusPage() {
 
                     {/* Nedostasuvacki sredstva */}
                     <div style={{ background: "white", borderRadius: "8px", padding: "1.5rem", boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
-                        <h2 style={{ margin: "0 0 1rem", color: "#991b1b" }}>Nedostasuvaat ({missingAssets.length})</h2>
+                        <h2 style={{ margin: "0 0 1rem", color: "#991b1b" }}>Недостасуваат ({missingAssets.length})</h2>
                         {missingAssets.length === 0 ? (
                             <p style={{ color: "#94a3b8", textAlign: "center", padding: "1rem" }}>
-                                Site sredstva se skenirani! ✅
+                                Сите средства се скенирани! 
                             </p>
                         ) : (
                             missingAssets.map((asset) => (

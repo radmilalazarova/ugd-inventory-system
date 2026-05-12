@@ -33,7 +33,7 @@ function ReportsPage() {
             setIsLoading(true);
             await fn();
         } catch {
-            alert("Greshka pri prezemanje.");
+            alert("Грешка при преземање.");
         } finally {
             setIsLoading(false);
         }
@@ -43,9 +43,9 @@ function ReportsPage() {
         <div>
             {/* Header */}
             <div style={{ marginBottom: "1.5rem" }}>
-                <h1 style={{ color: "#1e3a5f", margin: 0 }}>Izvestai</h1>
+                <h1 style={{ color: "#1e3a5f", margin: 0 }}>Извештаи</h1>
                 <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
-                    Generiranje i prezemanje na izvestai za inventarot.
+                    Генериранје и преземање на извештаи за инвентарот.
                 </p>
             </div>
 
@@ -55,10 +55,10 @@ function ReportsPage() {
                 boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
             }}>
                 <h2 style={{ color: "#1e3a5f", margin: "0 0 1rem" }}>
-                    Inventarna Lista na Sredstva
+                    Инвентарна листа на средства
                 </h2>
                 <p style={{ color: "#64748b", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
-                    Celosna lista na site sredstva so lokacija, kategorija i odgovorno lice.
+                    Целосна листа на сите средства со локација, категорија и одговорно лице.
                 </p>
 
                 <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
@@ -72,7 +72,7 @@ function ReportsPage() {
                             display: "flex", alignItems: "center", gap: "0.5rem",
                         }}
                     >
-                        📄 Prezemи PDF
+                        📄 Преземи PDF
                     </button>
                     <button
                         onClick={() => handleDownload(downloadAssetsExcel)}
@@ -84,7 +84,7 @@ function ReportsPage() {
                             display: "flex", alignItems: "center", gap: "0.5rem",
                         }}
                     >
-                        📊 Prezemи Excel
+                        📊 Преземи Excel
                     </button>
                 </div>
             </div>
@@ -96,10 +96,10 @@ function ReportsPage() {
                     boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
                 }}>
                     <h2 style={{ color: "#1e3a5f", margin: "0 0 1rem" }}>
-                        Izvestai za Popis
+                        Извештаи за Попис
                     </h2>
                     <p style={{ color: "#64748b", fontSize: "0.9rem", marginBottom: "1rem" }}>
-                        Izberete popis i prezemete go izvestaot.
+                        Изберете попис и преземете го Извештајот.
                     </p>
 
                     {/* Filtri */}
@@ -112,9 +112,9 @@ function ReportsPage() {
                                 borderRadius: "6px", fontSize: "0.9rem",
                             }}
                         >
-                            <option value="">Site popisi</option>
-                            <option value="Active">Aktivni</option>
-                            <option value="Completed">Zavrseni</option>
+                            <option value="">Сите пописи</option>
+                            <option value="Active">Активни</option>
+                            <option value="Completed">Завршени</option>
                         </select>
 
                         <select
@@ -125,10 +125,10 @@ function ReportsPage() {
                                 borderRadius: "6px", fontSize: "0.9rem", minWidth: "200px",
                             }}
                         >
-                            <option value="">Izberi popis...</option>
+                            <option value="">Избери попис...</option>
                             {filteredCensuses.map((c) => (
                                 <option key={c.id} value={c.id}>
-                                    Popis {c.year} — {c.status === "Active" ? "Aktiven" : "Zavrsen"}
+                                    Попис {c.year} — {c.status === "Active" ? "Активен" : "Завршен"}
                                 </option>
                             ))}
                         </select>
@@ -147,7 +147,7 @@ function ReportsPage() {
                                     display: "flex", alignItems: "center", gap: "0.5rem",
                                 }}
                             >
-                                📄 Prezemи PDF
+                                📄 Преземи PDF
                             </button>
                             <button
                                 onClick={() => handleDownload(() => downloadCensusExcel(selectedCensusId))}
@@ -159,14 +159,14 @@ function ReportsPage() {
                                     display: "flex", alignItems: "center", gap: "0.5rem",
                                 }}
                             >
-                                📊 Prezemи Excel
+                                📊 Преземи Excel
                             </button>
                         </div>
                     )}
 
                     {!selectedCensusId && (
                         <p style={{ color: "#94a3b8", fontSize: "0.9rem" }}>
-                            Izberi popis od listata pogore za da gi vidite opcite za prezemanje.
+                            Избери попис од листата погоре за да ги видите опциите за преземање.
                         </p>
                     )}
                 </div>
@@ -178,7 +178,7 @@ function ReportsPage() {
                 borderRadius: "8px", padding: "1rem",
             }}>
                 <p style={{ color: "#854d0e", fontSize: "0.9rem", margin: 0 }}>
-                    ⚠️ Momentalno vo mock rezim — download ke raboti koga ke se povrzeme so vistinsкiot API.
+                    ⚠️ Моментално во mock режим — download ке работи кога ке се превземе со вистинскиот API.
                 </p>
             </div>
         </div>

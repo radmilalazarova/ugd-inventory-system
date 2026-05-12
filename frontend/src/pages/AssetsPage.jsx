@@ -22,11 +22,6 @@ function AssetsPage() {
         user?.roles?.includes("Inventory-Admin") ||
         user?.roles?.includes("Inventory-Staff");
 
-    // --- EFEKTI (EFFECTS) ---
-    // Se povikuva samo ednash pri montiranje na komponentata
-    useEffect(() => {
-        fetchAssets();
-    }, []);
 
     // Funkcija za zemanje na podatocite od bekenot
     const fetchAssets = async () => {
@@ -34,22 +29,28 @@ function AssetsPage() {
             setIsLoading(true);
             const data = await getAssets(); // Povik do asertService.js
             setAssets(data); // Polnenje na niza so sredstva
-        } catch (err) {
-            setError("Greshka pri vcituvanje na sredstvata.");
+        } catch {
+            setError("Грешка при вчитување на средствата.");
         } finally {
             setIsLoading(false); // Iskluchuvanje na loading porakata
         }
     };
 
+    // --- EFEKTI (EFFECTS) ---
+    // Se povikuva samo ednash pri montiranje na komponentata
+    useEffect(() => {
+        void fetchAssets(); // eslint-disable-line
+    }, []);
+
     // Funkcija za brishenje na sredstvo
     const handleDelete = async (id) => {
-        if (!window.confirm("Dali si siguren deka sakash da go izbrishes ova sredstvo?"))
+        if (!window.confirm("Дали си сигурен дека сакаш да го избришеш ова средство?"))
             return;
         try {
             await deleteAsset(id);
             setAssets((prev) => prev.filter((a) => a.id !== id));
         } catch {
-            alert("Greshka pri brishenje.");
+            alert("Грешка при бришење.");
         }
     };
 

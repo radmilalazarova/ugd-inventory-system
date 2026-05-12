@@ -4,7 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 import { getLocations, createLocation, deleteLocation } from "../services/locationService";
 
 const locationTypeLabel = (type) => {
-    const map = { Office: "Kancelarija", Hall: "Sala", Warehouse: "Magacin", Other: "Ostanato" };
+    const map = { Office: "Канцеларија", Hall: "Сала", Warehouse: "Магацин", Other: "Останато" };
     return map[type] ?? type;
 };
 
@@ -34,36 +34,37 @@ function LocationsPage() {
         user?.roles?.includes("Inventory-Admin") ||
         user?.roles?.includes("Inventory-Staff");
 
-    useEffect(() => {
-        fetchLocations();
-    }, []);
-
     const fetchLocations = async () => {
         try {
             setIsLoading(true);
             const data = await getLocations();
             setLocations(data);
         } catch {
-            setError("Greshka pri vcituvanje na lokациite.");
+            setError("Грешка при вчитување на локацијата.");
         } finally {
             setIsLoading(false);
         }
     };
 
+    useEffect(() => {
+        fetchLocations();
+    }, []);
+
+
     const handleDelete = async (id) => {
-        if (!window.confirm("Dali si siguren deka sakash da ja izbrishes ovaa lokacija?"))
+        if (!window.confirm("Дали си сигурен дека сакаш да ја избришеш оваа локација?"))
             return;
         try {
             await deleteLocation(id);
             setLocations((prev) => prev.filter((l) => l.id !== id));
         } catch {
-            alert("Greshka pri brishenje.");
+            alert("Грешка при бришење.");
         }
     };
 
     const handleSubmit = async () => {
         if (!form.building || !form.floor || !form.room) {
-            alert("Site poliwa se zadolzitelni.");
+            alert("Сите полиња се задолжителни.");
             return;
         }
         try {
@@ -72,7 +73,7 @@ function LocationsPage() {
             setShowForm(false);
             setForm({ building: "", floor: "", room: "", type: "Office" });
         } catch {
-            alert("Greshka pri zacuvuvanje.");
+            alert("Грешка при зачувување.");
         }
     };
 
@@ -89,9 +90,9 @@ function LocationsPage() {
             {/* Header */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                 <div>
-                    <h1 style={{ color: "#1e3a5f", margin: 0 }}>Lokacii</h1>
+                    <h1 style={{ color: "#1e3a5f", margin: 0 }}>Локации</h1>
                     <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
-                        Upravuvanje so lokacii na sredstvata.
+                        Управување со локации на средствата.
                     </p>
                 </div>
                 {isAdminOrStaff && (
@@ -103,7 +104,7 @@ function LocationsPage() {
                             cursor: "pointer", fontWeight: "600",
                         }}
                     >
-                        + Dodaj Lokacija
+                        + Додавање локација
                     </button>
                 )}
             </div>
@@ -114,12 +115,12 @@ function LocationsPage() {
                     background: "white", borderRadius: "8px", padding: "1.5rem",
                     boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
                 }}>
-                    <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Dodaj Nova Lokacija</h2>
+                    <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Додај нова локација</h2>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                         {[
-                            { label: "Zgrada *", name: "building", placeholder: "pr. Zgrada A" },
-                            { label: "Kat *", name: "floor", placeholder: "pr. Kat 1" },
-                            { label: "Prostorija *", name: "room", placeholder: "pr. Kancelarija 101" },
+                            { label: "Зграда *", name: "building", placeholder: "пр. Зграда А" },
+                            { label: "Кат *", name: "floor", placeholder: "пр. Кат 1" },
+                            { label: "Просторија *", name: "room", placeholder: "пр. Канцеларија 101" },
                         ].map((field) => (
                             <div key={field.name}>
                                 <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
@@ -140,7 +141,7 @@ function LocationsPage() {
                         ))}
                         <div>
                             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
-                                Tip *
+                                Тип *
                             </label>
                             <select
                                 value={form.type}
@@ -151,10 +152,10 @@ function LocationsPage() {
                                     fontSize: "0.9rem", boxSizing: "border-box",
                                 }}
                             >
-                                <option value="Office">Kancelarija</option>
-                                <option value="Hall">Sala</option>
-                                <option value="Warehouse">Magacin</option>
-                                <option value="Other">Ostanato</option>
+                                <option value="Office">Канцеларија</option>
+                                <option value="Hall">Сала</option>
+                                <option value="Warehouse">Магацин</option>
+                                <option value="Other">Останато</option>
                             </select>
                         </div>
                     </div>
@@ -166,7 +167,7 @@ function LocationsPage() {
                                 padding: "0.6rem 1.2rem", borderRadius: "6px", cursor: "pointer",
                             }}
                         >
-                            Zacuvaj
+                            Зачувај
                         </button>
                         <button
                             onClick={() => setShowForm(false)}
@@ -186,7 +187,7 @@ function LocationsPage() {
             <div style={{ display: "flex", gap: "1rem", marginBottom: "1rem" }}>
                 <input
                     type="text"
-                    placeholder="Prebaruvaj po zgrada ili prostorija..."
+                    placeholder="Пребарувај по зграда или просторија..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     style={{
@@ -202,31 +203,31 @@ function LocationsPage() {
                         borderRadius: "6px", fontSize: "0.9rem",
                     }}
                 >
-                    <option value="">Site tipovi</option>
-                    <option value="Office">Kancelarija</option>
-                    <option value="Hall">Sala</option>
-                    <option value="Warehouse">Magacin</option>
-                    <option value="Other">Ostanato</option>
+                    <option value="">Сите типови</option>
+                    <option value="Office">Канцеларија</option>
+                    <option value="Hall">Сала</option>
+                    <option value="Warehouse">Магацин</option>
+                    <option value="Other">Останато</option>
                 </select>
             </div>
 
             {/* Tabela */}
             <div style={{ background: "white", borderRadius: "8px", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", overflow: "hidden" }}>
                 {isLoading ? (
-                    <p style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>Vcituvanje...</p>
+                    <p style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>Вчитување...</p>
                 ) : error ? (
                     <p style={{ textAlign: "center", padding: "2rem", color: "#dc2626" }}>{error}</p>
                 ) : filtered.length === 0 ? (
-                    <p style={{ textAlign: "center", padding: "2rem", color: "#94a3b8" }}>Nema lokacii za prikaz.</p>
+                    <p style={{ textAlign: "center", padding: "2rem", color: "#94a3b8" }}>Нема локации за приказ.</p>
                 ) : (
                     <table style={{ width: "100%", borderCollapse: "collapse" }}>
                         <thead>
                             <tr style={{ background: "#f1f5f9", borderBottom: "2px solid #e2e8f0" }}>
-                                <th style={thStyle}>Zgrada</th>
-                                <th style={thStyle}>Kat</th>
-                                <th style={thStyle}>Prostorija</th>
-                                <th style={thStyle}>Tip</th>
-                                {isAdminOrStaff && <th style={thStyle}>Akcii</th>}
+                                <th style={thStyle}>Зграда</th>
+                                <th style={thStyle}>Кат</th>
+                                <th style={thStyle}>Просторија</th>
+                                <th style={thStyle}>Тип</th>
+                                {isAdminOrStaff && <th style={thStyle}>Акции</th>}
                             </tr>
                         </thead>
                         <tbody>
@@ -255,7 +256,7 @@ function LocationsPage() {
                                                     cursor: "pointer", fontSize: "0.8rem",
                                                 }}
                                             >
-                                                Izbrishi
+                                                Избриши
                                             </button>
                                         </td>
                                     )}

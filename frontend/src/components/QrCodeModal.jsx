@@ -9,21 +9,20 @@ function QrCodeModal({ asset, onClose }) {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
+        const loadQrCode = async () => {
+            try {
+                setIsLoading(true);
+                const data = await getAssetQrCode(asset.id);
+                setQrBase64(data);
+            } catch {
+                setQrBase64(null);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
         loadQrCode();
     }, [asset.id]);
-
-    const loadQrCode = async () => {
-        try {
-            setIsLoading(true);
-            const data = await getAssetQrCode(asset.id);
-            setQrBase64(data.qrCode);
-        } catch {
-            // Za mock rezim - generiraj placeholder
-            setQrBase64(null);
-        } finally {
-            setIsLoading(false);
-        }
-    };
 
     const handlePrint = () => {
         window.print();
@@ -112,7 +111,7 @@ function QrCodeModal({ asset, onClose }) {
                         {asset.inventoryNumber}
                     </p>
                     <p style={{ color: "#64748b", fontSize: "0.8rem" }}>
-                        Univerzitet Goce Delcev - Stip
+                        Универзитет Гоце Делчев - Штип
                     </p>
                 </div>
 
@@ -131,7 +130,7 @@ function QrCodeModal({ asset, onClose }) {
                             fontWeight: "600",
                         }}
                     >
-                        Pechati
+                        Печати
                     </button>
                     <button
                         onClick={onClose}
@@ -145,7 +144,7 @@ function QrCodeModal({ asset, onClose }) {
                             cursor: "pointer",
                         }}
                     >
-                        Zatvori
+                        Затвори
                     </button>
                 </div>
             </div>

@@ -28,26 +28,26 @@ function CategoriesPage() {
             const data = await getCategories();
             setCategories(data);
         } catch {
-            setError("Greshka pri vcituvanje na kategoriite.");
+            setError("Грешка при вчитување на категориите..");
         } finally {
             setIsLoading(false);
         }
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Dali si siguren deka sakash da ja izbrishes ovaa kategorija?"))
+        if (!window.confirm("Дали си сигурен дека сакаш да ја избришеш оваа категорија?"))
             return;
         try {
             await deleteCategory(id);
             setCategories((prev) => prev.filter((c) => c.id !== id));
         } catch {
-            alert("Greshka pri brishenje.");
+            alert("Грешка при бришење.");
         }
     };
 
     const handleSubmit = async () => {
         if (!form.name) {
-            alert("Imeto e zadolzitelno.");
+            alert("Името е задолжително.");
             return;
         }
         try {
@@ -60,7 +60,7 @@ function CategoriesPage() {
             setShowForm(false);
             setForm({ name: "", description: "", parentCategoryId: "" });
         } catch {
-            alert("Greshka pri zacuvuvanje.");
+            alert("Грешка при зачувување.");
         }
     };
 
@@ -80,9 +80,9 @@ function CategoriesPage() {
             {/* Header */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                 <div>
-                    <h1 style={{ color: "#1e3a5f", margin: 0 }}>Kategorii</h1>
+                    <h1 style={{ color: "#1e3a5f", margin: 0 }}>Категории</h1>
                     <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
-                        Upravuvanje so kategorii na sredstvata.
+                        Управување со категории на средствата.
                     </p>
                 </div>
                 {isAdmin && (
@@ -94,7 +94,7 @@ function CategoriesPage() {
                             cursor: "pointer", fontWeight: "600",
                         }}
                     >
-                        + Dodaj Kategorija
+                        + Додај категорија
                     </button>
                 )}
             </div>
@@ -105,15 +105,15 @@ function CategoriesPage() {
                     background: "white", borderRadius: "8px", padding: "1.5rem",
                     boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
                 }}>
-                    <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Dodaj Nova Kategorija</h2>
+                    <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Додај нова категорија</h2>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                         <div>
                             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
-                                Ime *
+                                Име *
                             </label>
                             <input
                                 type="text"
-                                placeholder="pr. IT Oprema"
+                                placeholder="пр. IT Опрема"
                                 value={form.name}
                                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                                 style={{
@@ -125,7 +125,7 @@ function CategoriesPage() {
                         </div>
                         <div>
                             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
-                                Roditel kategorija (opciono)
+                                Родител категорија(опционално)
                             </label>
                             <select
                                 value={form.parentCategoryId}
@@ -136,7 +136,7 @@ function CategoriesPage() {
                                     fontSize: "0.9rem", boxSizing: "border-box",
                                 }}
                             >
-                                <option value="">Nema (glavna kategorija)</option>
+                                <option value="">Нема (главна категорија)</option>
                                 {mainCategories.map((c) => (
                                     <option key={c.id} value={c.id}>{c.name}</option>
                                 ))}
@@ -144,11 +144,11 @@ function CategoriesPage() {
                         </div>
                         <div style={{ gridColumn: "1 / -1" }}>
                             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
-                                Opis
+                                Опис
                             </label>
                             <input
                                 type="text"
-                                placeholder="Opis na kategorijata..."
+                                placeholder="Опис на категоријата..."
                                 value={form.description}
                                 onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                                 style={{
@@ -167,7 +167,7 @@ function CategoriesPage() {
                                 padding: "0.6rem 1.2rem", borderRadius: "6px", cursor: "pointer",
                             }}
                         >
-                            Zacuvaj
+                            Зачувај
                         </button>
                         <button
                             onClick={() => setShowForm(false)}
@@ -177,7 +177,7 @@ function CategoriesPage() {
                                 borderRadius: "6px", cursor: "pointer",
                             }}
                         >
-                            Otkazi
+                            Откажи
                         </button>
                     </div>
                 </div>
@@ -187,7 +187,7 @@ function CategoriesPage() {
             <div style={{ marginBottom: "1rem" }}>
                 <input
                     type="text"
-                    placeholder="Prebaruvaj po ime ili opis..."
+                    placeholder="Пребарувај по име или опис..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     style={{
@@ -199,7 +199,7 @@ function CategoriesPage() {
             </div>
 
             {isLoading ? (
-                <p style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>Vcituvanje...</p>
+                <p style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>Вчитување...</p>
             ) : error ? (
                 <p style={{ textAlign: "center", padding: "2rem", color: "#dc2626" }}>{error}</p>
             ) : (
@@ -235,7 +235,7 @@ function CategoriesPage() {
                                             cursor: "pointer", fontSize: "0.8rem",
                                         }}
                                     >
-                                        Izbrishi
+                                        Избриши
                                     </button>
                                 )}
                             </div>
@@ -270,7 +270,7 @@ function CategoriesPage() {
                                                     cursor: "pointer", fontSize: "0.8rem",
                                                 }}
                                             >
-                                                Izbrishi
+                                                Избриши
                                             </button>
                                         )}
                                     </div>
@@ -280,7 +280,7 @@ function CategoriesPage() {
 
                     {filtered.length === 0 && (
                         <p style={{ textAlign: "center", padding: "2rem", color: "#94a3b8" }}>
-                            Nema kategorii za prikaz.
+                            Нема категории за приказ.
                         </p>
                     )}
                 </div>

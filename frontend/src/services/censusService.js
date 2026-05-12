@@ -1,4 +1,4 @@
-// src/services/censusService.js
+﻿// src/services/censusService.js
 import { apiConfig } from "../config/authConfig";
 
 const isMock = true; // Smeni na false koga Azure AD ke raboti
@@ -30,7 +30,7 @@ async function apiFetch(endpoint, options = {}) {
             ...options.headers,
         },
     });
-    if (!response.ok) throw new Error(`API greshka: ${response.status}`);
+    if (!response.ok) throw new Error(`API грешка: ${response.status}`);
     return response.json();
 }
 
@@ -47,7 +47,7 @@ export async function getCensusById(id) {
 export async function createCensus(dto) {
     if (isMock) {
         const existing = mockCensuses.find((c) => c.status === "Active");
-        if (existing) throw new Error("Veke postoi aktiven popis.");
+        if (existing) throw new Error("Веќе постои активен попис.");
         const newCensus = {
             id: mockCensuses.length + 1,
             year: dto.year,
@@ -74,7 +74,7 @@ export async function completeCensus(id) {
             census.status = "Completed";
             census.completedAt = new Date().toISOString();
         }
-        return { message: "Popisot e zavrsen." };
+        return { message: "Пописот е завршен." };
     }
     return apiFetch(`/census/${id}/complete`, { method: "PUT" });
 }

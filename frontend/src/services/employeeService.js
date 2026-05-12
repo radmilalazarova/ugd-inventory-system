@@ -1,4 +1,4 @@
-// src/services/employeeService.js
+﻿// src/services/employeeService.js
 import { apiConfig } from "../config/authConfig";
 
 const isMock = true;
@@ -9,7 +9,7 @@ const mockEmployees = [
         firstName: "Marija",
         lastName: "Petrovska",
         email: "marija.petrovska@ugd.edu.mk",
-        department: "IT Oddel",
+        department: "IT Оддел",
         role: "Administrator",
         azureAdObjectId: "mock-001",
     },
@@ -18,7 +18,7 @@ const mockEmployees = [
         firstName: "Stefan",
         lastName: "Nikolovski",
         email: "stefan.nikolovski@ugd.edu.mk",
-        department: "Stopanska Sluzba",
+        department: "Стопанска служба",
         role: "Referent",
         azureAdObjectId: "mock-002",
     },
@@ -27,7 +27,7 @@ const mockEmployees = [
         firstName: "Ana",
         lastName: "Todorovska",
         email: "ana.todorovska@ugd.edu.mk",
-        department: "Fakultet na Informatika",
+        department: "Факултет за информатика",
         role: "Employee",
         azureAdObjectId: "mock-003",
     },
@@ -36,7 +36,7 @@ const mockEmployees = [
         firstName: "Bojan",
         lastName: "Stojanov",
         email: "bojan.stojanov@ugd.edu.mk",
-        department: "Rektorat",
+        department: "Ректорат",
         role: "Manager",
         azureAdObjectId: "mock-004",
     },
@@ -45,7 +45,7 @@ const mockEmployees = [
         firstName: "Elena",
         lastName: "Dimovska",
         email: "elena.dimovska@ugd.edu.mk",
-        department: "Tehnicka Sluzba",
+        department: "Техничка служба",
         role: "Commission",
         azureAdObjectId: "mock-005",
     },
@@ -61,7 +61,7 @@ async function apiFetch(endpoint, options = {}) {
             ...options.headers,
         },
     });
-    if (!response.ok) throw new Error(`API greshka: ${response.status}`);
+    if (!response.ok) throw new Error(`API Грешка: ${response.status}`);
     return response.json();
 }
 

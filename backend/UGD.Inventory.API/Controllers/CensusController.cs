@@ -1,4 +1,4 @@
-// UGD.Inventory.API/Controllers/CensusController.cs
+﻿// UGD.Inventory.API/Controllers/CensusController.cs
 // Endpoints za godishen popis
 
 using Microsoft.AspNetCore.Authorization;
@@ -75,7 +75,7 @@ public class CensusController : ControllerBase
             .FirstOrDefaultAsync(c => c.Id == id);
 
         if (census == null)
-            return NotFound(new { message = $"Popis so ID {id} ne postoi." });
+            return NotFound(new { message = $"Попис со ID {id} не постои." });
 
         var totalAssets = await _context.Assets.CountAsync();
 
@@ -110,14 +110,14 @@ public class CensusController : ControllerBase
             .AnyAsync(c => c.Status == CensusStatus.Active);
 
         if (activeCensus)
-            return BadRequest(new { message = "Vec postoi aktiven popis. Zavrsete go prethodniot pred da kreirate nov." });
+            return BadRequest(new { message = "Веќе постои активен попис. Завршете го претходниот пред да креирате нов." });
 
         // Proveri dali veke postoi popis za taa godina
         var existingYear = await _context.Censuses
             .AnyAsync(c => c.Year == dto.Year);
 
         if (existingYear)
-            return BadRequest(new { message = $"Vec postoi popis za {dto.Year} godina." });
+            return BadRequest(new { message = $"Веќе постои попис за {dto.Year} година." });
 
         var census = new Census
         {
@@ -130,7 +130,7 @@ public class CensusController : ControllerBase
         await _context.SaveChangesAsync();
 
         return Created($"/api/census/{census.Id}",
-            new { message = "Popisot e kreiran.", id = census.Id });
+            new { message = "Пописот е креиран.", id = census.Id });
     }
 
     // PUT /api/census/{id}/complete - Zavrsete go popisot (samo Admin)
@@ -143,17 +143,17 @@ public class CensusController : ControllerBase
 
         var census = await _context.Censuses.FindAsync(id);
         if (census == null)
-            return NotFound(new { message = $"Popis so ID {id} ne postoi." });
+            return NotFound(new { message = $"Попис со ID {id} не постои." });
 
         if (census.Status == CensusStatus.Completed)
-            return BadRequest(new { message = "Popisot e veke zavrsen." });
+            return BadRequest(new { message = "Пописот е веке завршен." });
 
         census.Status = CensusStatus.Completed;
         census.CompletedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = "Popisot e zavrsen." });
+        return Ok(new { message = "Пописот е завршен." });
     }
 
     // GET /api/census/{id}/items - Lista na skenirani sredstva za popis
@@ -162,7 +162,7 @@ public class CensusController : ControllerBase
     {
         var census = await _context.Censuses.FindAsync(id);
         if (census == null)
-            return NotFound(new { message = $"Popis so ID {id} ne postoi." });
+            return NotFound(new { message = $"Попис со ID {id} не постои." });
 
         var items = await _context.CensusItems
             .Include(i => i.Asset)
@@ -197,15 +197,15 @@ public class CensusController : ControllerBase
         // Proveri dali popisot postoi i e aktiven
         var census = await _context.Censuses.FindAsync(dto.CensusId);
         if (census == null)
-            return NotFound(new { message = "Popisot ne postoi." });
+            return NotFound(new { message = "Пописот не постои." });
 
         if (census.Status != CensusStatus.Active)
-            return BadRequest(new { message = "Popisot ne e aktiven." });
+            return BadRequest(new { message = "Пописот не е активен." });
 
         // Proveri dali sredstvoto postoi
         var asset = await _context.Assets.FindAsync(dto.AssetId);
         if (asset == null)
-            return NotFound(new { message = "Sredstvoto ne postoi." });
+            return NotFound(new { message = "Средството не постои." });
 
         // Proveri dali sredstvoto veke e skenirano vo ovoj popis
         var existing = await _context.CensusItems
@@ -213,7 +213,7 @@ public class CensusController : ControllerBase
 
         if (existing != null)
         {
-            // Azuriraj go postoe�kiot zapis
+            // Azuriraj go postoeçkiot zapis
             existing.Status = Enum.Parse<CensusItemStatus>(dto.Status);
             existing.Comment = dto.Comment;
             existing.PhotoPath = dto.PhotoPath;
@@ -251,8 +251,8 @@ public class CensusController : ControllerBase
         // Prati notifikacija do site clenovi na komisijata
         await _notificationService.SendToTopicAsync(
             "inventory-commission",
-            "Popisot e zavrsen",
-            $"Popisot za {census.Year} godina e uspesno zavrsen.",
+            "Пописот е завршен",
+            $"Пописот за {census.Year} година е успешно завршен.",
             new Dictionary<string, string>
             {
         { "censusId", census.Id.ToString() },
@@ -291,8 +291,8 @@ public class CensusController : ControllerBase
         {
             await _notificationService.SendToTopicAsync(
                 "inventory-admin",
-                "Osteteno sredstvo pri popis",
-                $"Sredstvoto {asset.Name} e konstatirano kako osteteno pri popis.",
+                "Оштетено средство при попис",
+                $"Средството {asset.Name} е констатирано како оштетено при попис.",
                 new Dictionary<string, string>
                 {
             { "assetId", asset.Id.ToString() },
@@ -302,7 +302,7 @@ public class CensusController : ControllerBase
             );
         }
 
-        return Ok(new { message = "Sredstvoto e skenirano." });
+        return Ok(new { message = "Средството е скреирано." });
     }
 
     // GET /api/census/{id}/missing - Sredstva koi ne se skenirani
@@ -314,7 +314,7 @@ public class CensusController : ControllerBase
             .FirstOrDefaultAsync(c => c.Id == id);
 
         if (census == null)
-            return NotFound(new { message = $"Popis so ID {id} ne postoi." });
+            return NotFound(new { message = $"Попис со ID {id} не постои." });
 
         // Zemaj gi ID-ata na skeniranite sredstva
         var scannedAssetIds = census.Items.Select(i => i.AssetId).ToHashSet();
