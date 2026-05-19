@@ -19,6 +19,9 @@ function CensusPage() {
     const [missingAssets, setMissingAssets] = useState([]);
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [newYear, setNewYear] = useState(new Date().getFullYear());
+    const [newDate, setNewDate] = useState(
+    new Date().toISOString().split("T")[0] // Денешен датум во YYYY-MM-DD формат
+);
 
     const isAdmin = user?.roles?.includes("Inventory-Admin");
 
@@ -54,14 +57,17 @@ function CensusPage() {
     };
 
     const handleCreateCensus = async () => {
-        try {
-            await createCensus({ year: newYear });
-            setShowCreateForm(false);
-            fetchCensuses();
-        } catch (err) {
-            alert(err.message);
-        }
-    };
+  try {
+    await createCensus({
+      year: newYear,
+      startDate: newDate, // Праќаме и датум
+    });
+    setShowCreateForm(false);
+    fetchCensuses();
+  } catch (err) {
+    alert(err.message);
+  }
+};
 
     const handleCompleteCensus = async (id) => {
         if (!window.confirm("Дали си сигурен дека сакаш да го завршиш пописот?"))
@@ -101,44 +107,75 @@ function CensusPage() {
 
             {/* Create Form */}
             {showCreateForm && (
-                <div style={{
-                    background: "white", borderRadius: "8px", padding: "1.5rem",
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
-                }}>
-                    <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Креирај нов попис</h2>
-                    <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-                        <input
-                            type="number"
-                            value={newYear}
-                            onChange={(e) => setNewYear(parseInt(e.target.value))}
-                            min="2020" max="2100"
-                            style={{
-                                padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
-                                borderRadius: "6px", fontSize: "0.9rem", width: "150px",
-                            }}
-                        />
-                        <button
-                            onClick={handleCreateCensus}
-                            style={{
-                                background: "#1e40af", color: "white", border: "none",
-                                padding: "0.5rem 1.2rem", borderRadius: "6px", cursor: "pointer",
-                            }}
-                        >
-                            Креирај
-                        </button>
-                        <button
-                            onClick={() => setShowCreateForm(false)}
-                            style={{
-                                background: "#f1f5f9", color: "#475569",
-                                border: "1px solid #cbd5e1", padding: "0.5rem 1.2rem",
-                                borderRadius: "6px", cursor: "pointer",
-                            }}
-                        >
-                            Откажи
-                        </button>
-                    </div>
-                </div>
-            )}
+  <div style={{
+    background: "white", borderRadius: "12px", padding: "1.5rem",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
+    border: "1px solid #E5E7EB",
+  }}>
+    <h2 style={{ margin: "0 0 1.25rem", color: "#313539", fontSize: "1.1rem" }}>
+      📋 Креирај нов попис
+    </h2>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+      {/* Година */}
+      <div>
+        <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "600",
+                        color: "#374151", marginBottom: "4px" }}>
+          Година
+        </label>
+        <input
+          type="number"
+          value={newYear}
+          onChange={(e) => setNewYear(parseInt(e.target.value))}
+          min="2020" max="2100"
+          style={{
+            width: "100%", padding: "0.5rem 0.75rem",
+            border: "1px solid #D1D5DB", borderRadius: "6px",
+            fontSize: "0.9rem", boxSizing: "border-box",
+          }}
+        />
+      </div>
+      {/* Датум */}
+      <div>
+        <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "600",
+                        color: "#374151", marginBottom: "4px" }}>
+          Датум на почеток
+        </label>
+        <input
+          type="date"
+          value={newDate}
+          onChange={(e) => setNewDate(e.target.value)}
+          style={{
+            width: "100%", padding: "0.5rem 0.75rem",
+            border: "1px solid #D1D5DB", borderRadius: "6px",
+            fontSize: "0.9rem", boxSizing: "border-box",
+          }}
+        />
+      </div>
+    </div>
+    <div style={{ display: "flex", gap: "0.75rem" }}>
+      <button
+        onClick={handleCreateCensus}
+        style={{
+          background: "#D92027", color: "white", border: "none",
+          padding: "0.6rem 1.5rem", borderRadius: "6px",
+          cursor: "pointer", fontWeight: "600",
+        }}
+      >
+        ✓ Креирај попис
+      </button>
+      <button
+        onClick={() => setShowCreateForm(false)}
+        style={{
+          background: "#F9FAFB", color: "#374151",
+          border: "1px solid #D1D5DB", padding: "0.6rem 1.5rem",
+          borderRadius: "6px", cursor: "pointer",
+        }}
+      >
+        Откажи
+      </button>
+    </div>
+  </div>
+)}
 
             {/* Lista na popisi */}
             {isLoading ? (

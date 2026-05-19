@@ -42,8 +42,12 @@ async function apiFetch(endpoint, options = {}) {
 }
 
 export async function getLocations() {
-    if (isMock) return mockLocations;
-    return apiFetch("/locations");
+  if (isMock) return mockLocations;
+  const token = sessionStorage.getItem("authToken");
+  const res = await fetch(`${apiConfig.baseUrl}/locations`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.json();
 }
 
 export async function createLocation(dto) {

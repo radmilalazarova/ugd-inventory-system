@@ -56,8 +56,12 @@ async function apiFetch(endpoint, options = {}) {
 }
 
 export async function getCategories() {
-    if (isMock) return mockCategories;
-    return apiFetch("/categories");
+  if (isMock) return mockCategories;
+  const token = sessionStorage.getItem("authToken");
+  const res = await fetch(`${apiConfig.baseUrl}/categories`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.json();
 }
 
 export async function createCategory(dto) {

@@ -4,6 +4,9 @@ import { useState, useEffect } from "react";
 import { getAssets, deleteAsset } from "../services/assetService";
 import { useAuth } from "../hooks/useAuth";
 import QrCodeModal from "../components/QrCodeModal";
+import { getCategories } from "../services/categoryService";
+import { getLocations } from "../services/locationService";
+import { getEmployees } from "../services/employeeService";
 
 function AssetsPage() {
     // --- DEFINIRANJE NA SOSTOJBA (STATE) ---
@@ -129,8 +132,8 @@ function AssetsPage() {
             {/* --- HEADER SEKCIJA --- */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                 <div>
-                    <h1 style={{ color: "#1e3a5f", margin: 0 }}>Средства</h1>
-                    <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
+                    <h1 style={{ color: "#000000", margin: 0 }}>Средства</h1>
+                    <p style={{ color: "#272727", margin: "1rem 0 0" }}>
                         Преглед и управување со инвентарот на УГД.
                     </p>
                 </div>
@@ -343,130 +346,240 @@ const tdStyle = { padding: "0.75rem 1rem", fontSize: "0.9rem", color: "#1e293b" 
 // --- KOMPONENTA ZA MODALOT (ADD ASSET FORM) ---
 
 function AddAssetModal({ onClose, onSaved }) {
-    // Sostojba na formata - site polinja koi gi ochekuva DTO-to na bekenot
-    const [form, setForm] = useState({
-        name: "",
-        description: "",
-        inventoryNumber: "",
-        purchaseDate: "",
-        purchaseValue: "",
-        supplier: "",
-        categoryId: "",
-        locationId: "",
-        employeeId: "",
+  const [form, setForm] = useState({
+    name: "",
+    description: "",
+    inventoryNumber: "",
+    purchaseDate: "",
+    purchaseValue: "",
+    supplier: "",
+    categoryId: "",
+    locationId: "",
+    employeeId: "",
+  });
+
+  // Листи за dropdown менијата
+  const [categories, setCategories] = useState([]);
+  const [locations, setLocations]   = useState([]);
+  const [employees, setEmployees]   = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Вчитај ги dropdown опциите при отворање на modal-от
+  useEffect(() => {
+    Promise.all([
+      getCategories().catch(() => []),
+      getLocations().catch(() => []),
+      getEmployees().catch(() => []),
+    ]).then(([cats, locs, emps]) => {
+      setCategories(cats);
+      setLocations(locs);
+      setEmployees(emps);
     });
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState(null);
+  }, []);
 
-    // Funkcija za sledenje na promeni vo input polinjata
-    const handleChange = (e) => {
-        setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-    };
+  const handleChange = (e) => {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
-    // Glavna funkcija za usnimuvanje na novo sredstvo
-    const handleSubmit = async () => {
-        // Osnovna validacija na front-end
-        if (!form.name || !form.purchaseDate || !form.categoryId || !form.locationId) {
-            setError("Ime, datum na nabavka, kategorija i lokacija se zadolzitelni.");
-            return;
-        }
+  const handleSubmit = async () => {
+    if (!form.name || !form.purchaseDate || !form.categoryId || !form.locationId) {
+      setError("Ime, datum, kategorija i lokacija se zadolzitelni.");
+      return;
+    }
+    try {
+      setIsSubmitting(true);
+      const { createAsset } = await import("../services/assetService");
+      await createAsset({
+        name: form.name,
+        description: form.description || null,
+        inventoryNumber: form.inventoryNumber || null,
+        purchaseDate: new Date(form.purchaseDate).toISOString(),
+        purchaseValue: form.purchaseValue ? parseFloat(form.purchaseValue) : null,
+        supplier: form.supplier || null,
+        categoryId: parseInt(form.categoryId),
+        locationId: parseInt(form.locationId),
+        employeeId: form.employeeId ? parseInt(form.employeeId) : null,
+      });
+      onSaved();
+    } catch {
+      setError("Грешка при зачувување.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-        try {
-            setIsSubmitting(true);
-            const { createAsset } = await import("../services/assetService");
+  // Стил за input полиња
+  const inputStyle = {
+    width: "100%", padding: "0.5rem 0.75rem",
+    border: "1px solid #D1D5DB", borderRadius: "6px",
+    fontSize: "0.9rem", boxSizing: "border-box",
+    color: "#313539",
+  };
 
-            // Mapiranje na formata kon DTO objektot (konverzija na tipovi)
-            await createAsset({
-                name: form.name,
-                description: form.description || null,
-                inventoryNumber: form.inventoryNumber || null,
-                purchaseDate: new Date(form.purchaseDate).toISOString(),
-                purchaseValue: form.purchaseValue ? parseFloat(form.purchaseValue) : null,
-                supplier: form.supplier || null,
-                categoryId: parseInt(form.categoryId),
-                locationId: parseInt(form.locationId),
-                employeeId: form.employeeId ? parseInt(form.employeeId) : null,
-            });
-
-            onSaved(); // Zatvori modal i osvezhi tabela
-        } catch {
-            setError("Greshka pri zacuvuvanje. Proveri gi podatocite.");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    return (
+  return (
+    <div style={{
+      position: "fixed", inset: 0,
+      background: "rgba(0,0,0,0.5)",
+      display: "flex", alignItems: "center",
+      justifyContent: "center", zIndex: 1000,
+    }}>
+      <div style={{
+        background: "white", borderRadius: "12px",
+        width: "520px", maxHeight: "90vh", overflowY: "auto",
+        boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
+      }}>
+        {/* Modal Header */}
         <div style={{
-            position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)",
-            display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000,
+          padding: "1.25rem 1.5rem",
+          borderBottom: "1px solid #F3F4F6",
+          display: "flex", justifyContent: "space-between",
+          alignItems: "center",
         }}>
-            <div style={{
-                background: "white", borderRadius: "12px", padding: "2rem",
-                width: "500px", maxHeight: "90vh", overflowY: "auto",
-            }}>
-                <h2 style={{ color: "#1e3a5f", marginTop: 0 }}>Dodaj Novo Sredstvo</h2>
-
-                {error && (
-                    <p style={{ color: "#dc2626", background: "#fee2e2", padding: "0.5rem", borderRadius: "4px" }}>
-                        {error}
-                    </p>
-                )}
-
-                {/* Generiranje na input polinja preku niza за pomalku kod */}
-                {[
-                    { label: "Име *", name: "name", type: "text" },
-                    { label: "Опис", name: "description", type: "text" },
-                    { label: "Инвентарен број", name: "inventoryNumber", type: "text" },
-                    { label: "Датум на набавка *", name: "purchaseDate", type: "date" },
-                    { label: "Набавна вредност", name: "purchaseValue", type: "number" },
-                    { label: "Добавувач", name: "supplier", type: "text" },
-                    { label: "Category ID *", name: "categoryId", type: "number" },
-                    { label: "Location ID *", name: "locationId", type: "number" },
-                    { label: "Employee ID", name: "employeeId", type: "number" },
-                ].map((field) => (
-                    <div key={field.name} style={{ marginBottom: "1rem" }}>
-                        <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
-                            {field.label}
-                        </label>
-                        <input
-                            type={field.type}
-                            name={field.name}
-                            value={form[field.name]}
-                            onChange={handleChange}
-                            style={{
-                                width: "100%", padding: "0.5rem", border: "1px solid #cbd5e1",
-                                borderRadius: "6px", fontSize: "0.9rem", boxSizing: "border-box",
-                            }}
-                        />
-                    </div>
-                ))}
-
-                <div style={{ display: "flex", gap: "1rem", marginTop: "1.5rem" }}>
-                    <button
-                        onClick={handleSubmit}
-                        disabled={isSubmitting}
-                        style={{
-                            flex: 1, background: "#1e40af", color: "white", border: "none",
-                            padding: "0.75rem", borderRadius: "6px", cursor: "pointer", fontWeight: "600",
-                        }}
-                    >
-                        {isSubmitting ? "Zacuvuvanje..." : "Zacuvaj"}
-                    </button>
-                    <button
-                        onClick={onClose}
-                        style={{
-                            flex: 1, background: "#f1f5f9", color: "#475569",
-                            border: "1px solid #cbd5e1", padding: "0.75rem", borderRadius: "6px",
-                            cursor: "pointer",
-                        }}
-                    >
-                        Откажи
-                    </button>
-                </div>
-            </div>
+          <h2 style={{ margin: 0, color: "#313539", fontSize: "1.1rem" }}>
+             Додај Ново Средство
+          </h2>
+          <button onClick={onClose} style={{
+            background: "none", border: "none",
+            fontSize: "1.3rem", cursor: "pointer", color: "#6B7280",
+          }}>✕</button>
         </div>
-    );
+
+        <div style={{ padding: "1.5rem" }}>
+          {error && (
+            <div style={{
+              background: "#FFF1F1", border: "1px solid #FECACA",
+              borderRadius: "6px", padding: "0.75rem",
+              color: "#D92027", fontSize: "0.85rem", marginBottom: "1rem",
+            }}>
+              ⚠️ {error}
+            </div>
+          )}
+
+          {/* Текстуални полиња */}
+          {[
+            { label: "Име *", name: "name", type: "text", placeholder: "Лаптоп Dell XPS 15" },
+            { label: "Опис", name: "description", type: "text", placeholder: "Опционален опис" },
+            { label: "Инвентарен број", name: "inventoryNumber", type: "text", placeholder: "Автоматски ако е празно" },
+            { label: "Датум на набавка *", name: "purchaseDate", type: "date" },
+            { label: "Набавна вредност (МКД)", name: "purchaseValue", type: "number", placeholder: "0.00" },
+            { label: "Добавувач", name: "supplier", type: "text", placeholder: "Назив на добавувач" },
+          ].map((f) => (
+            <div key={f.name} style={{ marginBottom: "0.85rem" }}>
+              <label style={{
+                display: "block", fontSize: "0.82rem",
+                fontWeight: "600", color: "#374151", marginBottom: "4px",
+              }}>
+                {f.label}
+              </label>
+              <input
+                type={f.type}
+                name={f.name}
+                value={form[f.name]}
+                onChange={handleChange}
+                placeholder={f.placeholder}
+                style={inputStyle}
+              />
+            </div>
+          ))}
+
+          {/* Dropdown — Категорија */}
+          <div style={{ marginBottom: "0.85rem" }}>
+            <label style={{
+              display: "block", fontSize: "0.82rem",
+              fontWeight: "600", color: "#374151", marginBottom: "4px",
+            }}>
+              Категорија *
+            </label>
+            <select
+              name="categoryId"
+              value={form.categoryId}
+              onChange={handleChange}
+              style={inputStyle}
+            >
+              <option value="">— Избери категорија —</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Dropdown — Локација */}
+          <div style={{ marginBottom: "0.85rem" }}>
+            <label style={{
+              display: "block", fontSize: "0.82rem",
+              fontWeight: "600", color: "#374151", marginBottom: "4px",
+            }}>
+              Локација *
+            </label>
+            <select
+              name="locationId"
+              value={form.locationId}
+              onChange={handleChange}
+              style={inputStyle}
+            >
+              <option value="">— Избери локација —</option>
+              {locations.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.building} — {l.room}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Dropdown — Вработен */}
+          <div style={{ marginBottom: "1.25rem" }}>
+            <label style={{
+              display: "block", fontSize: "0.82rem",
+              fontWeight: "600", color: "#374151", marginBottom: "4px",
+            }}>
+              Одговорно лице (опционално)
+            </label>
+            <select
+              name="employeeId"
+              value={form.employeeId}
+              onChange={handleChange}
+              style={inputStyle}
+            >
+              <option value="">— Магацин (без задолжување) —</option>
+              {employees.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.firstName} {e.lastName} — {e.department ?? "без оддел"}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Копчиња */}
+          <div style={{ display: "flex", gap: "0.75rem" }}>
+            <button
+              onClick={handleSubmit}
+              disabled={isSubmitting}
+              style={{
+                flex: 1, background: "#D92027", color: "white",
+                border: "none", padding: "0.75rem",
+                borderRadius: "8px", cursor: "pointer",
+                fontWeight: "600", fontSize: "0.95rem",
+              }}
+            >
+              {isSubmitting ? "Зачувување..." : "✓ Зачувај средство"}
+            </button>
+            <button
+              onClick={onClose}
+              style={{
+                flex: 1, background: "#F9FAFB", color: "#374151",
+                border: "1px solid #D1D5DB", padding: "0.75rem",
+                borderRadius: "8px", cursor: "pointer",
+                fontWeight: "500", fontSize: "0.95rem",
+              }}
+            >
+              Откажи
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default AssetsPage;

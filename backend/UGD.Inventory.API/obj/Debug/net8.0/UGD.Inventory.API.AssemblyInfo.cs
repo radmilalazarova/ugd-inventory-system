@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("UGD.Inventory.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+71f7d8502a9cc4135c18b301410965c35b298e32")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ed8d9d1e3c849fa33e14a49021c3013743040619")]
 [assembly: System.Reflection.AssemblyProductAttribute("UGD.Inventory.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("UGD.Inventory.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

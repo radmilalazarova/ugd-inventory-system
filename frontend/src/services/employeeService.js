@@ -66,6 +66,10 @@ async function apiFetch(endpoint, options = {}) {
 }
 
 export async function getEmployees() {
-    if (isMock) return mockEmployees;
-    return apiFetch("/employees");
+  if (isMock) return mockEmployees;
+  const token = sessionStorage.getItem("authToken");
+  const res = await fetch(`${apiConfig.baseUrl}/employees`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.json();
 }
