@@ -13,7 +13,7 @@ function QrCodeModal({ asset, onClose }) {
             try {
                 setIsLoading(true);
                 const data = await getAssetQrCode(asset.id);
-                setQrBase64(data);
+                setQrBase64(data.qrCode)
             } catch {
                 setQrBase64(null);
             } finally {

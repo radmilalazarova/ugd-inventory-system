@@ -9,6 +9,7 @@ import {
     getMissingAssets,
 } from "../services/censusService";
 import { getEmployees } from "../services/employeeService";
+import Modal from "../components/Modal";
 
 function CensusPage() {
     const { user } = useAuth();
@@ -119,136 +120,169 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
             </div>
 
             {/* Create Form */}
-            {showCreateForm && (
-  <div style={{
-    background: "white", borderRadius: "12px", padding: "1.5rem",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
-    border: "1px solid #E5E7EB",
-  }}>
-    <h2 style={{ margin: "0 0 1.25rem", color: "#313539", fontSize: "1.1rem" }}>
-      📋 Креирај нов попис
-    </h2>
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+            {/* Create Census Modal */}
+{showCreateForm && (
+  <Modal
+    title="📋 Креирај нов попис"
+    onClose={() => setShowCreateForm(false)}
+  >
+    <div style={{
+      display: "flex",
+      flexDirection: "column",
+      gap: "1rem"
+    }}>
+
       {/* Година */}
       <div>
-        <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "600",
-                        color: "#374151", marginBottom: "4px" }}>
+        <label style={{
+          display: "block",
+          marginBottom: "6px",
+          fontWeight: "600",
+          color: "#313539"
+        }}>
           Година
         </label>
+
         <input
           type="number"
           value={newYear}
           onChange={(e) => setNewYear(parseInt(e.target.value))}
-          min="2020" max="2100"
+          min="2020"
+          max="2100"
           style={{
-            width: "100%", padding: "0.5rem 0.75rem",
-            border: "1px solid #D1D5DB", borderRadius: "6px",
-            fontSize: "0.9rem", boxSizing: "border-box",
+            width: "100%",
+            padding: "0.7rem",
+            border: "1px solid #D1D5DB",
+            borderRadius: "8px",
           }}
         />
       </div>
+
       {/* Датум */}
       <div>
-        <label style={{ display: "block", fontSize: "0.82rem", fontWeight: "600",
-                        color: "#374151", marginBottom: "4px" }}>
+        <label style={{
+          display: "block",
+          marginBottom: "6px",
+          fontWeight: "600",
+          color: "#313539"
+        }}>
           Датум на почеток
         </label>
+
         <input
           type="date"
           value={newDate}
           onChange={(e) => setNewDate(e.target.value)}
           style={{
-            width: "100%", padding: "0.5rem 0.75rem",
-            border: "1px solid #D1D5DB", borderRadius: "6px",
-            fontSize: "0.9rem", boxSizing: "border-box",
+            width: "100%",
+            padding: "0.7rem",
+            border: "1px solid #D1D5DB",
+            borderRadius: "8px",
           }}
         />
-        <div style={{ gridColumn: "1 / -1" }}>
-  <label style={{
-    display: "block",
-    fontSize: "0.82rem",
-    fontWeight: "600",
-    color: "#374151",
-    marginBottom: "8px"
-  }}>
-    Референти за попис
-  </label>
+      </div>
 
-  <div style={{
-    border: "1px solid #D1D5DB",
-    borderRadius: "8px",
-    padding: "0.75rem",
-    maxHeight: "220px",
-    overflowY: "auto",
-    background: "#fff"
-  }}>
-    {employees.map((emp) => (
-      <label
-        key={emp.id}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "10px",
-          padding: "0.5rem",
-          borderBottom: "1px solid #F3F4F6",
-          cursor: "pointer"
-        }}
-      >
-        <input
-          type="checkbox"
-          checked={selectedEmployees.includes(emp.id)}
-          onChange={(e) => {
-            if (e.target.checked) {
-              setSelectedEmployees([...selectedEmployees, emp.id]);
-            } else {
-              setSelectedEmployees(
-                selectedEmployees.filter(id => id !== emp.id)
-              );
-            }
-          }}
-        />
+      {/* Референти */}
+      <div>
+        <label style={{
+          display: "block",
+          marginBottom: "8px",
+          fontWeight: "600",
+          color: "#313539"
+        }}>
+          Референти за попис
+        </label>
 
-        <div>
-          <div style={{ fontWeight: "600" }}>
-            {emp.fullName}
-          </div>
+        <div style={{
+          border: "1px solid #D1D5DB",
+          borderRadius: "8px",
+          maxHeight: "220px",
+          overflowY: "auto",
+          background: "#fff"
+        }}>
+          {employees.map((emp) => (
+            <label
+              key={emp.id}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "0.8rem",
+                borderBottom: "1px solid #F3F4F6",
+                cursor: "pointer"
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={selectedEmployees.includes(emp.id)}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSelectedEmployees([
+                      ...selectedEmployees,
+                      emp.id
+                    ]);
+                  } else {
+                    setSelectedEmployees(
+                      selectedEmployees.filter(id => id !== emp.id)
+                    );
+                  }
+                }}
+              />
 
-          <div style={{
-            fontSize: "0.8rem",
-            color: "#6B7280"
-          }}>
-            {emp.department}
-          </div>
+              <div>
+                <div style={{ fontWeight: "600" }}>
+                  {emp.fullName}
+                </div>
+
+                <div style={{
+                  fontSize: "0.8rem",
+                  color: "#6B7280"
+                }}>
+                  {emp.department}
+                </div>
+              </div>
+            </label>
+          ))}
         </div>
-      </label>
-    ))}
-  </div>
-</div>
+      </div>
+
+      {/* Buttons */}
+      <div style={{
+        display: "flex",
+        justifyContent: "flex-end",
+        gap: "0.75rem",
+        marginTop: "1rem"
+      }}>
+        <button
+          onClick={() => setShowCreateForm(false)}
+          style={{
+            padding: "0.7rem 1.2rem",
+            borderRadius: "8px",
+            border: "1px solid #D1D5DB",
+            background: "white",
+            cursor: "pointer"
+          }}
+        >
+          Откажи
+        </button>
+
+        <button
+          onClick={handleCreateCensus}
+          style={{
+            background: "#D92027",
+            color: "white",
+            border: "none",
+            padding: "0.7rem 1.3rem",
+            borderRadius: "8px",
+            cursor: "pointer",
+            fontWeight: "600"
+          }}
+        >
+          ✓ Креирај попис
+        </button>
       </div>
     </div>
-    <div style={{ display: "flex", gap: "0.75rem" }}>
-      <button
-        onClick={handleCreateCensus}
-        style={{
-          background: "#D92027", color: "white", border: "none",
-          padding: "0.6rem 1.5rem", borderRadius: "6px",
-          cursor: "pointer", fontWeight: "600",
-        }}
-      >
-        ✓ Креирај попис
-      </button>
-      <button
-        onClick={() => setShowCreateForm(false)}
-        style={{
-          background: "#F9FAFB", color: "#374151",
-          border: "1px solid #D1D5DB", padding: "0.6rem 1.5rem",
-          borderRadius: "6px", cursor: "pointer",
-        }}
-      >
-        Откажи
-      </button>
-    </div>
-  </div>
+  </Modal>
 )}
 
             {/* Lista na popisi */}

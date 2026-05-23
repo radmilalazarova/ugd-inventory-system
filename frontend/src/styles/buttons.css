@@ -1,0 +1,49 @@
+/* PRIMARY BUTTON */
+
+.btn-primary {
+  background: #D92027;
+  color: white;
+  border: none;
+  padding: 0.7rem 1.3rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.btn-primary:hover {
+  background: #b91c1c;
+}
+
+/* SECONDARY BUTTON */
+
+.btn-secondary {
+  background: white;
+  color: #313539;
+  border: 1px solid #D1D5DB;
+  padding: 0.7rem 1.3rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #F9FAFB;
+}
+
+/* SUCCESS BUTTON */
+
+.btn-success {
+  background: #166534;
+  color: white;
+  border: none;
+  padding: 0.7rem 1.3rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-success:hover {
+  background: #14532d;
+}

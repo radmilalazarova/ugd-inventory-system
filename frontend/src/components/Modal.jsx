@@ -1,27 +1,33 @@
-function Modal({ children, onClose }) {
+// src/components/Modal.jsx
+// Заедничка popup modal компонента
+// Се користи за сите форми: локации, категории, попис
+
+import "../styles/modal.css";
+
+function Modal({ title, onClose, children }) {
   return (
-    <div style={{
-      position: "fixed",
-      top: 0, left: 0,
-      width: "100%", height: "100%",
-      background: "rgba(0,0,0,0.5)",
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      zIndex: 1000
-    }}
-    onClick={onClose}
-    >
-      <div
-        style={{
-          background: "white",
-          padding: "1.5rem",
-          borderRadius: "10px",
-          minWidth: "400px"
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {children}
+    <div className="modal-overlay">
+      <div className="modal-content">
+        {/* Header */}
+        <div className="modal-header">
+          <h2 style={{ margin: 0, color: "#313539", fontSize: "1.1rem" }}>
+            {title}
+          </h2>
+          <button
+            onClick={onClose}
+            style={{
+              background: "none", border: "none",
+              fontSize: "1.3rem", cursor: "pointer",
+              color: "#6B7280", lineHeight: 1,
+            }}
+          >
+            ✕
+          </button>
+        </div>
+        {/* Содржина */}
+        <div className="modal-body">
+          {children}
+        </div>
       </div>
     </div>
   );
