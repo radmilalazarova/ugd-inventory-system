@@ -1,33 +1,39 @@
+// UGD.Inventory.Core/Entities/Employee.cs
+// Модел за вработен — сега со Username и PasswordHash
+// за локален login без Azure AD
+
 namespace UGD.Inventory.Core.Entities;
 
 public enum UserRole
 {
-    Administrator, // IT oddel, celosen pristap
-    Manager,       // Rakovoditel (Dekan, Direktor) - Pregled na svoja edinica
-    Referent,      // Vnes na sredstva, QR, zadolzuvanje
-    Commission,    // Clen na komisija za popis
-    Employee       // Vraboten, pregled na sopstveno zadolzuvanje
+    Administrator,  // Целосен пристап
+    Manager,        // Прегледува извештаи за своја единица
+    Referent,       // Внес на средства, QR, задолжување
+    Commission,     // Само попис
+    Employee        // Само свои средства
 }
 
 public class Employee
 {
     public int Id { get; set; }
-    public string AzureAdObjectId { get; set; } = string.Empty; // Unikatna referenca kon Azure AD
+
+    // Порано беше само за Azure AD — сега е username за login
+    public string AzureAdObjectId { get; set; } = string.Empty;
+
+    // Нови полиња за локален login
+    public string Username { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string? Department { get; set; }
     public UserRole Role { get; set; }
+    public bool IsActive { get; set; } = true;
 
-    // Predmeti zadolzeni na ovoj vraboten
+    // Релации
     public ICollection<Asset> AssignedAssets { get; set; } = new List<Asset>();
-
-    // Transferi inicirani ili odobreni od ovoj korisnik
     public ICollection<AssetTransfer> FromTransfers { get; set; } = new List<AssetTransfer>();
-
-    // Transferi primeni ili nasoceni kon ovoj korisnik
     public ICollection<AssetTransfer> ToTransfers { get; set; } = new List<AssetTransfer>();
-
-    // Stavki skenirani od ovoj korisnik za vreme na popis
     public ICollection<CensusItem> ScannedItems { get; set; } = new List<CensusItem>();
 }

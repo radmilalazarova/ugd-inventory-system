@@ -129,6 +129,18 @@ public class CensusController : ControllerBase
         _context.Censuses.Add(census);
         await _context.SaveChangesAsync();
 
+        foreach (var employeeId in dto.EmployeeIds)
+        {
+            _context.CensusEmployees.Add(new CensusEmployee
+            {
+                CensusId = census.Id,
+                EmployeeId = employeeId,
+                Role = "REFEREE"
+            });
+        }
+
+        await _context.SaveChangesAsync();
+
         return Created($"/api/census/{census.Id}",
             new { message = "Пописот е креиран.", id = census.Id });
     }

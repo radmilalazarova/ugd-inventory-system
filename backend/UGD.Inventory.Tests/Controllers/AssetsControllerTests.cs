@@ -57,7 +57,7 @@ public class AssetsControllerTests : IDisposable
             Name = "Dell Laptop",
             InventoryNumber = "INV-2024-001",
             QrCode = "QR-001",
-            Status = AssetStatus.Active,
+            Status = AssetStatus.New,
             CategoryId = 1,
             LocationId = 1,
             PurchaseDate = DateTime.UtcNow,

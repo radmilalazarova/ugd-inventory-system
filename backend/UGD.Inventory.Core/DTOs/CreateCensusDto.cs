@@ -6,4 +6,5 @@ namespace UGD.Inventory.Core.DTOs;
 public class CreateCensusDto
 {
     public int Year { get; set; }
+    public List<int> EmployeeIds { get; set; } = new();
 }

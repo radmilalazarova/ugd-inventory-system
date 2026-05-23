@@ -13,8 +13,10 @@ public class AppDbContext : DbContext
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<AssetTransfer> AssetTransfers => Set<AssetTransfer>();
-    public DbSet<Census> Censuses => Set<Census>();
+    //public DbSet<Census> Censuses => Set<Census>();
+    public DbSet<Census> Censuses { get; set; }
     public DbSet<CensusItem> CensusItems => Set<CensusItem>();
+    public DbSet<CensusEmployee> CensusEmployees { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -88,5 +90,18 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Asset>()
         .Property(a => a.PurchaseValue)
         .HasPrecision(18, 2);
+
+        modelBuilder.Entity<CensusEmployee>()
+        .HasKey(x => new { x.CensusId, x.EmployeeId });
+
+        modelBuilder.Entity<CensusEmployee>()
+            .HasOne(x => x.Census)
+            .WithMany(x => x.CensusEmployees)
+            .HasForeignKey(x => x.CensusId);
+
+        modelBuilder.Entity<CensusEmployee>()
+            .HasOne(x => x.Employee)
+            .WithMany()
+            .HasForeignKey(x => x.EmployeeId);
     }
 }

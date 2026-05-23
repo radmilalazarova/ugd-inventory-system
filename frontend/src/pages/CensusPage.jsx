@@ -8,6 +8,7 @@ import {
     getCensusItems,
     getMissingAssets,
 } from "../services/censusService";
+import { getEmployees } from "../services/employeeService";
 
 function CensusPage() {
     const { user } = useAuth();
@@ -19,6 +20,8 @@ function CensusPage() {
     const [missingAssets, setMissingAssets] = useState([]);
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [newYear, setNewYear] = useState(new Date().getFullYear());
+    const [employees, setEmployees] = useState([]);
+const [selectedEmployees, setSelectedEmployees] = useState([]);
     const [newDate, setNewDate] = useState(
     new Date().toISOString().split("T")[0] // Денешен датум во YYYY-MM-DD формат
 );
@@ -27,6 +30,7 @@ function CensusPage() {
 
     useEffect(() => {
         fetchCensuses();
+        fetchEmployees();
     }, []);
 
     const fetchCensuses = async () => {
@@ -39,6 +43,15 @@ function CensusPage() {
         } finally {
             setIsLoading(false);
         }
+    };
+
+    const fetchEmployees = async () => {
+    try {
+        const data = await getEmployees();
+        setEmployees(data);
+    } catch {
+        console.error("Грешка при вчитување на вработени.");
+    }
     };
 
     const handleSelectCensus = async (census) => {
@@ -60,7 +73,7 @@ function CensusPage() {
   try {
     await createCensus({
       year: newYear,
-      startDate: newDate, // Праќаме и датум
+      employeeIds: selectedEmployees, 
     });
     setShowCreateForm(false);
     fetchCensuses();
@@ -150,6 +163,67 @@ function CensusPage() {
             fontSize: "0.9rem", boxSizing: "border-box",
           }}
         />
+        <div style={{ gridColumn: "1 / -1" }}>
+  <label style={{
+    display: "block",
+    fontSize: "0.82rem",
+    fontWeight: "600",
+    color: "#374151",
+    marginBottom: "8px"
+  }}>
+    Референти за попис
+  </label>
+
+  <div style={{
+    border: "1px solid #D1D5DB",
+    borderRadius: "8px",
+    padding: "0.75rem",
+    maxHeight: "220px",
+    overflowY: "auto",
+    background: "#fff"
+  }}>
+    {employees.map((emp) => (
+      <label
+        key={emp.id}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          padding: "0.5rem",
+          borderBottom: "1px solid #F3F4F6",
+          cursor: "pointer"
+        }}
+      >
+        <input
+          type="checkbox"
+          checked={selectedEmployees.includes(emp.id)}
+          onChange={(e) => {
+            if (e.target.checked) {
+              setSelectedEmployees([...selectedEmployees, emp.id]);
+            } else {
+              setSelectedEmployees(
+                selectedEmployees.filter(id => id !== emp.id)
+              );
+            }
+          }}
+        />
+
+        <div>
+          <div style={{ fontWeight: "600" }}>
+            {emp.fullName}
+          </div>
+
+          <div style={{
+            fontSize: "0.8rem",
+            color: "#6B7280"
+          }}>
+            {emp.department}
+          </div>
+        </div>
+      </label>
+    ))}
+  </div>
+</div>
       </div>
     </div>
     <div style={{ display: "flex", gap: "0.75rem" }}>

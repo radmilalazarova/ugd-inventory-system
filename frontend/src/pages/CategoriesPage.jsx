@@ -1,6 +1,7 @@
 ﻿// src/pages/CategoriesPage.jsx
 import { useState, useEffect } from "react";
 import { useAuth } from "../hooks/useAuth";
+import Modal from "../components/Modal";
 import { getCategories, createCategory, deleteCategory } from "../services/categoryService";
 
 function CategoriesPage() {
@@ -10,6 +11,8 @@ function CategoriesPage() {
     const [error, setError] = useState(null);
     const [search, setSearch] = useState("");
     const [showForm, setShowForm] = useState(false);
+    const [showCreate, setShowCreate] = useState(false);
+    const [name, setName] = useState("");
     const [form, setForm] = useState({
         name: "",
         description: "",
@@ -86,101 +89,39 @@ function CategoriesPage() {
                     </p>
                 </div>
                 {isAdmin && (
-                    <button
-                        onClick={() => setShowForm(true)}
-                        style={{
-                            background: "#1e40af", color: "white", border: "none",
-                            padding: "0.6rem 1.2rem", borderRadius: "6px",
-                            cursor: "pointer", fontWeight: "600",
-                        }}
-                    >
-                        + Додај категорија
+                    <button onClick={() => setShowCreate(true)}>
+                    + Нова категорија
                     </button>
                 )}
             </div>
 
             {/* Forma za dodavanje */}
-            {showForm && (
-                <div style={{
-                    background: "white", borderRadius: "8px", padding: "1.5rem",
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: "1.5rem",
-                }}>
-                    <h2 style={{ margin: "0 0 1rem", color: "#1e3a5f" }}>Додај нова категорија</h2>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                        <div>
-                            <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
-                                Име *
-                            </label>
-                            <input
-                                type="text"
-                                placeholder="пр. IT Опрема"
-                                value={form.name}
-                                onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                                style={{
-                                    width: "100%", padding: "0.5rem",
-                                    border: "1px solid #cbd5e1", borderRadius: "6px",
-                                    fontSize: "0.9rem", boxSizing: "border-box",
-                                }}
-                            />
-                        </div>
-                        <div>
-                            <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
-                                Родител категорија(опционално)
-                            </label>
-                            <select
-                                value={form.parentCategoryId}
-                                onChange={(e) => setForm((prev) => ({ ...prev, parentCategoryId: e.target.value }))}
-                                style={{
-                                    width: "100%", padding: "0.5rem",
-                                    border: "1px solid #cbd5e1", borderRadius: "6px",
-                                    fontSize: "0.9rem", boxSizing: "border-box",
-                                }}
-                            >
-                                <option value="">Нема (главна категорија)</option>
-                                {mainCategories.map((c) => (
-                                    <option key={c.id} value={c.id}>{c.name}</option>
-                                ))}
-                            </select>
-                        </div>
-                        <div style={{ gridColumn: "1 / -1" }}>
-                            <label style={{ display: "block", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.3rem", color: "#475569" }}>
-                                Опис
-                            </label>
-                            <input
-                                type="text"
-                                placeholder="Опис на категоријата..."
-                                value={form.description}
-                                onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-                                style={{
-                                    width: "100%", padding: "0.5rem",
-                                    border: "1px solid #cbd5e1", borderRadius: "6px",
-                                    fontSize: "0.9rem", boxSizing: "border-box",
-                                }}
-                            />
-                        </div>
-                    </div>
-                    <div style={{ display: "flex", gap: "1rem", marginTop: "1rem" }}>
-                        <button
-                            onClick={handleSubmit}
-                            style={{
-                                background: "#1e40af", color: "white", border: "none",
-                                padding: "0.6rem 1.2rem", borderRadius: "6px", cursor: "pointer",
-                            }}
-                        >
-                            Зачувај
-                        </button>
-                        <button
-                            onClick={() => setShowForm(false)}
-                            style={{
-                                background: "#f1f5f9", color: "#475569",
-                                border: "1px solid #cbd5e1", padding: "0.6rem 1.2rem",
-                                borderRadius: "6px", cursor: "pointer",
-                            }}
-                        >
-                            Откажи
-                        </button>
-                    </div>
-                </div>
+            {showCreate && (
+                <Modal title="Нова категорија" onClose={() => setShowCreate(false)}>
+                    <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Име на категорија"
+                    style={{ width: "100%", padding: "8px", marginBottom: "1rem" }}
+                    />
+
+                    <button
+                    onClick={async () => {
+                        await createCategory({ name });
+                        setShowCreate(false);
+                        setName("");
+                        fetchCategories();
+                    }}
+                    style={{
+                        background: "#D92027",
+                        color: "white",
+                        padding: "8px 12px",
+                        border: "none",
+                    }}
+                    >
+                    Сними
+                    </button>
+                </Modal>
             )}
 
             {/* Prebaruvanje */}

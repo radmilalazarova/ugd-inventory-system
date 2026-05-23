@@ -1,7 +1,8 @@
 ﻿// src/services/employeeService.js
 import { apiConfig } from "../config/authConfig";
+import { apiFetch } from "./apiClient";
 
-const isMock = true;
+const isMock = false;
 
 const mockEmployees = [
     {
@@ -51,25 +52,26 @@ const mockEmployees = [
     },
 ];
 
-async function apiFetch(endpoint, options = {}) {
-    const token = sessionStorage.getItem("authToken");
-    const response = await fetch(`${apiConfig.baseUrl}${endpoint}`, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            ...options.headers,
-        },
-    });
-    if (!response.ok) throw new Error(`API Грешка: ${response.status}`);
-    return response.json();
-}
+
 
 export async function getEmployees() {
-  if (isMock) return mockEmployees;
-  const token = sessionStorage.getItem("authToken");
-  const res = await fetch(`${apiConfig.baseUrl}/employees`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return apiFetch("/employees");
+}
+
+export async function createEmployee(dto) {
+  return apiFetch("/employees", {
+    method: "POST",
+    body: JSON.stringify(dto),
   });
-  return res.json();
+}
+
+export async function updateEmployee(id, dto) {
+  return apiFetch(`/employees/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(dto),
+  });
+}
+
+export async function deleteEmployee(id) {
+  return apiFetch(`/employees/${id}`, { method: "DELETE" });
 }

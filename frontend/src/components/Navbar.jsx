@@ -3,41 +3,21 @@
 // Боите се усогласени со УГД брендингот: #D92027 (црвена), #313539 (темна)
 
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
+import "../styles/navbar.css";
 
-function Navbar() {
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+function Navbar({ user, isAuthenticated, onLogout }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout();
+    onLogout();
     navigate("/login");
   };
-
-  if (isLoading) {
-    return (
-      <nav style={{
-        background: "#313539",
-        height: "60px",
-        borderBottom: "3px solid #D92027",
-      }} />
-    );
-  }
+  
 
   if (!isAuthenticated) return null;
 
   return (
-    <nav style={{
-      background: "#313539",      // УГД темна боја
-      color: "white",
-      padding: "0 1.5rem",
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      height: "60px",
-      borderBottom: "3px solid #D92027", // УГД црвена линија
-      boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-    }}>
+    <nav className="navbar">
       {/* Лого + Назив */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
         {/* УГД иконка */}
@@ -62,16 +42,9 @@ function Navbar() {
       </div>
 
       {/* Десна страна — корисник + одјава */}
-      <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+      <div className="navbar-user">
         {/* Улога badge */}
-        <span style={{
-          background: "#D92027",
-          color: "white",
-          padding: "2px 10px",
-          borderRadius: "999px",
-          fontSize: "0.75rem",
-          fontWeight: "600",
-        }}>
+        <span className="navbar-role">
           {user?.roles?.[0]?.replace("Inventory-", "") ?? "Корисник"}
         </span>
 
@@ -83,24 +56,7 @@ function Navbar() {
         {/* Одјава копче */}
         <button
           onClick={handleLogout}
-          style={{
-            background: "transparent",
-            color: "#E5E7EB",
-            border: "1px solid #4B5563",
-            padding: "0.35rem 0.85rem",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontSize: "0.85rem",
-            transition: "all 0.2s",
-          }}
-          onMouseOver={e => {
-            e.target.style.background = "#D92027";
-            e.target.style.borderColor = "#D92027";
-          }}
-          onMouseOut={e => {
-            e.target.style.background = "transparent";
-            e.target.style.borderColor = "#4B5563";
-          }}
+          className="logout-btn"
         >
           Одјави се
         </button>

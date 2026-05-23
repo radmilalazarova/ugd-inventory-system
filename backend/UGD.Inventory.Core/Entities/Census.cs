@@ -20,4 +20,5 @@ public class Census
 
     // Site skenirani stavki povrzani so ovoj popis
     public ICollection<CensusItem> Items { get; set; } = new List<CensusItem>();
+    public ICollection<CensusEmployee> CensusEmployees { get; set; } = new List<CensusEmployee>();
 }

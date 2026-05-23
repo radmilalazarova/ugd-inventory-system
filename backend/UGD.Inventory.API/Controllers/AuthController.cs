@@ -1,9 +1,10 @@
 ﻿// UGD.Inventory.API/Controllers/AuthController.cs
-// Endpoints за автентикација и информации за логираниот корисник
+// Endpoints за login и преглед на тековниот корисник
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UGD.Inventory.API.Services;
+using UGD.Inventory.Core.DTOs;
 
 namespace UGD.Inventory.API.Controllers;
 
@@ -11,56 +12,66 @@ namespace UGD.Inventory.API.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly IRoleService _roleService;
-    private readonly IEmployeeSyncService _employeeSyncService;
+    private readonly IJwtAuthService _authService;
 
-    public AuthController(
-        IRoleService roleService,
-        IEmployeeSyncService employeeSyncService)
+    public AuthController(IJwtAuthService authService)
     {
-        _roleService = roleService;
-        _employeeSyncService = employeeSyncService;
+        _authService = authService;
     }
 
-    /// <summary>
-    /// Го враќа логираниот корисник со неговата улога.
-    /// React го повикува овој endpoint при секое вчитување.
-    /// </summary>
+    // POST /api/auth/login
+    // Прима username + password, враќа JWT токен
+    [HttpPost("login")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Username) ||
+            string.IsNullOrWhiteSpace(request.Password))
+        {
+            return BadRequest(new { message = "Username и password се задолжителни." });
+        }
+
+        var result = await _authService.LoginAsync(request);
+
+        if (result == null)
+        {
+            // 401 Unauthorized — погрешни credentials
+            return Unauthorized(new { message = "Погрешно корисничко ime или лозинка." });
+        }
+
+        return Ok(result);
+    }
+
+    // GET /api/auth/me
+    // Враќа информации за тековниот логиран корисник
     [HttpGet("me")]
-    [Authorize] // Бара валиден Azure AD токен
+    [Authorize]
     public async Task<IActionResult> GetCurrentUser()
     {
-        // Синхронизирај го корисникот со базата
-        // (креирај го ако не постои, ажурирај ако постои)
-        var employee = await _employeeSyncService.SyncEmployeeAsync(User);
+        var employee = await _authService.GetEmployeeFromTokenAsync(User);
 
-        // Врати ги информациите кои React ги очекува
+        if (employee == null)
+            return NotFound(new { message = "Корисникот не е пронајден." });
+
         return Ok(new
         {
             id = employee.Id,
-            azureAdObjectId = employee.AzureAdObjectId,
-            firstName = employee.FirstName,
-            lastName = employee.LastName,
+            username = employee.Username,
+            name = $"{employee.FirstName} {employee.LastName}",
             email = employee.Email,
-            department = employee.Department,
             role = employee.Role.ToString(),
-            // Листа на улоги за ProtectedRoute компонентата
-            roles = new[] { _roleService.GetUserRole(User) }
+            // Frontend очекува "roles" листа
+            roles = new[] { MapRole(employee.Role) },
+            department = employee.Department,
         });
     }
 
-    /// <summary>
-    /// Тест endpoint — провери дали RBAC работи правилно
-    /// </summary>
-    [HttpGet("admin-only")]
-    [Authorize] // Ќе додадеме policy подолу
-    public IActionResult AdminOnly()
+    private static string MapRole(UGD.Inventory.Core.Entities.UserRole role) => role switch
     {
-        var role = _roleService.GetUserRole(User);
-
-        if (role != "Inventory-Admin")
-            return Forbid(); // 403 Forbidden
-
-        return Ok(new { message = "Само Admin може да го види ова!", role });
-    }
+        UGD.Inventory.Core.Entities.UserRole.Administrator => "Inventory-Admin",
+        UGD.Inventory.Core.Entities.UserRole.Referent => "Inventory-Staff",
+        UGD.Inventory.Core.Entities.UserRole.Commission => "Inventory-Commission",
+        UGD.Inventory.Core.Entities.UserRole.Manager => "Inventory-Manager",
+        _ => "Inventory-Employee",
+    };
 }

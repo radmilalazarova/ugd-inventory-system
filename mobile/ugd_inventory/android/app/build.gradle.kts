@@ -10,6 +10,7 @@ android {
     namespace = "mk.ugd.ugd_inventory"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+    
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -38,8 +39,10 @@ android {
             getDefaultProguardFile("proguard-android-optimize.txt"),
             "proguard-rules.pro"
         )
+       }
     }
 }
+
 
 flutter {
     source = "../.."

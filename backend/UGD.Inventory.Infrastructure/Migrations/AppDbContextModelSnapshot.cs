@@ -229,6 +229,25 @@ namespace UGD.Inventory.Infrastructure.Migrations
                     b.ToTable("Censuses");
                 });
 
+            modelBuilder.Entity("UGD.Inventory.Core.Entities.CensusEmployee", b =>
+                {
+                    b.Property<int>("CensusId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CensusId", "EmployeeId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("CensusEmployees");
+                });
+
             modelBuilder.Entity("UGD.Inventory.Core.Entities.CensusItem", b =>
                 {
                     b.Property<int>("Id")
@@ -298,12 +317,23 @@ namespace UGD.Inventory.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Role")
                         .HasColumnType("int");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -424,6 +454,25 @@ namespace UGD.Inventory.Infrastructure.Migrations
                     b.Navigation("ParentCategory");
                 });
 
+            modelBuilder.Entity("UGD.Inventory.Core.Entities.CensusEmployee", b =>
+                {
+                    b.HasOne("UGD.Inventory.Core.Entities.Census", "Census")
+                        .WithMany("CensusEmployees")
+                        .HasForeignKey("CensusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UGD.Inventory.Core.Entities.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Census");
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("UGD.Inventory.Core.Entities.CensusItem", b =>
                 {
                     b.HasOne("UGD.Inventory.Core.Entities.Asset", "Asset")
@@ -469,6 +518,8 @@ namespace UGD.Inventory.Infrastructure.Migrations
 
             modelBuilder.Entity("UGD.Inventory.Core.Entities.Census", b =>
                 {
+                    b.Navigation("CensusEmployees");
+
                     b.Navigation("Items");
                 });
 

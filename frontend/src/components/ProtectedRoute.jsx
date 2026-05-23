@@ -1,40 +1,26 @@
 // src/components/ProtectedRoute.jsx
+// Сега прима isAuthenticated, user, roles директно од App.jsx
+// Наместо useAuth() — така Navbar и сите компоненти се ажурираат веднаш
+
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
 
-function ProtectedRoute({ children, roles }) {
-    const { isAuthenticated, isLoading, user } = useAuth();
+function ProtectedRoute({ children, roles, isAuthenticated, user }) {
 
-    // Pri sekusi vchituvanje na statusot od API ili Storage
-    if (isLoading) {
-        return (
-            <div style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                height: "100vh"
-            }}>
-                Vchituvanje...
-            </div>
-        );
+  // Ако не е логиран — врати на login
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Провери улоги ако се побарани
+  if (roles && roles.length > 0) {
+    const userRoles = user?.roles ?? [];
+    const hasAccess = roles.some((role) => userRoles.includes(role));
+    if (!hasAccess) {
+      return <Navigate to="/unauthorized" replace />;
     }
+  }
 
-    // Prefrli na login ako ne e najaven
-    if (!isAuthenticated) {
-        return <Navigate to="/login" replace />;
-    }
-
-    // Proverka na ulogi samo ako se eksplicitno pobarani
-    if (roles && roles.length > 0) {
-        const userRoles = user?.roles ?? [];
-        const hasAccess = roles.some((role) => userRoles.includes(role));
-
-        if (!hasAccess) {
-            return <Navigate to="/unauthorized" replace />;
-        }
-    }
-
-    return children;
+  return children;
 }
 
 export default ProtectedRoute;

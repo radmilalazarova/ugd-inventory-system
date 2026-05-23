@@ -1,7 +1,7 @@
 // src/services/reportService.js
 import { apiConfig } from "../config/authConfig";
 
-const isMock = true; // Smeni na false koga Azure AD ke raboti
+const isMock = false; // Smeni na false koga Azure AD ke raboti
 
 async function apiFetch(endpoint) {
     const token = sessionStorage.getItem("authToken");

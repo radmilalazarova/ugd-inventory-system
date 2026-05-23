@@ -9,4 +9,6 @@ export const mockUser = {
     roles: ["Inventory-Admin"],
 };
 
-export const isMockAuth = true; // Смени на false кога Azure AD ќе работи
+export const isMockAuth = false;
+
+export const mockUser = null;

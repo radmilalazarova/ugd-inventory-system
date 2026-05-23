@@ -1,7 +1,8 @@
 // src/services/assetService.js
 import { apiConfig } from "../config/authConfig";
+import { apiFetch } from "./apiClient";
 
-const isMock = true; // Smeni na false koga Azure AD ke raboti
+const isMock = false; // Smeni na false koga Azure AD ke raboti
 
 // Mock podatoci za development
 const mockAssets = [
@@ -46,62 +47,33 @@ const mockAssets = [
     },
 ];
 
-async function apiFetch(endpoint, options = {}) {
-    const token = sessionStorage.getItem("authToken");
-    const response = await fetch(`${apiConfig.baseUrl}${endpoint}`, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            ...options.headers,
-        },
-    });
-    if (!response.ok) throw new Error(`API greshka: ${response.status}`);
-    return response.json();
-}
 
 export async function getAssets() {
-    if (isMock) return mockAssets;
-    return apiFetch("/assets");
+  return apiFetch("/assets");
 }
 
 export async function getAssetById(id) {
-    if (isMock) return mockAssets.find((a) => a.id === id) ?? null;
-    return apiFetch(`/assets/${id}`);
+  return apiFetch(`/assets/${id}`);
 }
 
 export async function createAsset(dto) {
-    if (isMock) {
-        const newAsset = {
-            ...dto,
-            id: mockAssets.length + 1,
-            inventoryNumber: `INV-${Date.now()}`,
-            status: "New",
-            categoryName: "Kategorija " + dto.categoryId,
-            locationName: "Lokacija " + dto.locationId,
-            employeeName: null,
-        };
-        mockAssets.push(newAsset);
-        return newAsset;
-    }
-    return apiFetch("/assets", { method: "POST", body: JSON.stringify(dto) });
+  return apiFetch("/assets", {
+    method: "POST",
+    body: JSON.stringify(dto),
+  });
 }
 
 export async function updateAsset(id, dto) {
-    if (isMock) return { message: "Azurirano." };
-    return apiFetch(`/assets/${id}`, { method: "PUT", body: JSON.stringify(dto) });
+  return apiFetch(`/assets/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(dto),
+  });
 }
 
 export async function deleteAsset(id) {
-    if (isMock) {
-        const index = mockAssets.findIndex((a) => a.id === id);
-        if (index !== -1) mockAssets.splice(index, 1);
-        return { message: "Izbrishano." };
-    }
-    return apiFetch(`/assets/${id}`, { method: "DELETE" });
+  return apiFetch(`/assets/${id}`, { method: "DELETE" });
 }
 
 export async function getAssetQrCode(id) {
-    if (isMock) return { qrCode: null };
-    return apiFetch(`/assets/${id}/qrcode`);
+  return apiFetch(`/assets/${id}/qrcode`);
 }
