@@ -15,11 +15,11 @@ const roleLabel = (role) => {
 
 const roleColor = (role) => {
     const map = {
-        Administrator: { bg: "#dbeafe", text: "#1e40af" },
-        Referent: { bg: "#dcfce7", text: "#166534" },
-        Commission: { bg: "#fef9c3", text: "#854d0e" },
-        Employee: { bg: "#f1f5f9", text: "#475569" },
-        Manager: { bg: "#f3e8ff", text: "#6b21a8" },
+        Administrator: { bg: "#F9FAFB", text: "#313539" },
+        Referent: { bg: "#F9FAFB", text: "#313539" },
+        Commission: { bg: "#F9FAFB", text: "#313539" },
+        Employee: { bg: "#F9FAFB", text: "#313539" },
+        Manager: { bg: "#F9FAFB", text: "#313539" },
     };
     return map[role] ?? { bg: "#f1f5f9", text: "#475569" };
 };
@@ -68,25 +68,16 @@ function EmployeesPage() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                 <div>
                     <h1 style={{ color: "#1e3a5f", margin: 0 }}>Вработени</h1>
-                    <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
-                        Преглед на вработени(синхронизирани од Azure AD.)
+                    <p style={{ color: "#64748b", margin: "1rem 0 0", fontSize: "0.9rem" }}>
+                        Преглед на вработени
                     </p>
                 </div>
                 <div style={{
-                    background: "#dbeafe", borderRadius: "8px",
-                    padding: "0.5rem 1rem", fontSize: "0.85rem", color: "#1e40af",
+                    background: "#DC2626", borderRadius: "8px",
+                    padding: "0.5rem 1rem", fontSize: "0.85rem", color: "#FFFFFF",
                 }}>
                     Вкупно: {employees.length} Вработени
                 </div>
-            </div>
-
-            {/* Info poraka */}
-            <div style={{
-                background: "#f0f9ff", border: "1px solid #bae6fd",
-                borderRadius: "8px", padding: "0.75rem 1rem", marginBottom: "1rem",
-                fontSize: "0.85rem", color: "#0369a1",
-            }}>
-                ℹ️ Вработените се синхронизираат автоматски од Azure AD при секое логирање. Не можат да се додаваат рачно.
             </div>
 
             {/* Filtri */}
@@ -99,7 +90,7 @@ function EmployeesPage() {
                     style={{
                         flex: 1, padding: "0.5rem 1rem",
                         border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.9rem",
-                        minWidth: "200px",
+                        minWidth: "200px", background:"#FFFFFF", color:"#000000"
                     }}
                 />
                 <select
@@ -107,7 +98,7 @@ function EmployeesPage() {
                     onChange={(e) => setRoleFilter(e.target.value)}
                     style={{
                         padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
-                        borderRadius: "6px", fontSize: "0.9rem",
+                        borderRadius: "6px", fontSize: "0.9rem", background:"#FFFFFF", color:"#000000"
                     }}
                 >
                     <option value="">Сите улоги</option>
@@ -122,7 +113,7 @@ function EmployeesPage() {
                     onChange={(e) => setDepartmentFilter(e.target.value)}
                     style={{
                         padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
-                        borderRadius: "6px", fontSize: "0.9rem",
+                        borderRadius: "6px", fontSize: "0.9rem", background:"#FFFFFF", color:"#000000"
                     }}
                 >
                     <option value="">Сите оделенија</option>

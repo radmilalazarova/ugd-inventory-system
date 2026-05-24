@@ -9,6 +9,7 @@ import "./styles/forms.css";
 import "./styles/cards.css";
 import "./styles/modal.css";
 import "./styles/pages.css";
+import "./styles/homepage.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

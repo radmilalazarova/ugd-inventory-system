@@ -44,7 +44,7 @@ function ReportsPage() {
             {/* Header */}
             <div style={{ marginBottom: "1.5rem" }}>
                 <h1 style={{ color: "#1e3a5f", margin: 0 }}>Извештаи</h1>
-                <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
+                <p style={{ color: "#64748b", margin: "1rem 0 0", fontSize: "0.9rem" }}>
                     Генериранје и преземање на извештаи за инвентарот.
                 </p>
             </div>
@@ -66,25 +66,45 @@ function ReportsPage() {
                         onClick={() => handleDownload(downloadAssetsPdf)}
                         disabled={isLoading}
                         style={{
-                            background: "#dc2626", color: "white", border: "none",
+                            background: "var(--hover-bg, #FFFFFF)",
+                            color: "var(--hover-text, #dc2626)",
+                            border: "1px solid #dc2626",
                             padding: "0.75rem 1.5rem", borderRadius: "6px",
-                            cursor: "pointer", fontWeight: "600", fontSize: "0.9rem",
-                            display: "flex", alignItems: "center", gap: "0.5rem",
+                            cursor: "pointer", fontWeight: "520", fontSize: "0.9rem",
+                            display: "flex", alignItems: "center", gap: "0.5rem", transition: "all 0.2s",
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.setProperty("--hover-bg", "#dc2626");
+                            e.target.style.setProperty("--hover-text", "#FFFFFF");
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.removeProperty("--hover-bg");
+                            e.target.style.removeProperty("--hover-text");
                         }}
                     >
-                        📄 Преземи PDF
+                         Преземи PDF
                     </button>
                     <button
                         onClick={() => handleDownload(downloadAssetsExcel)}
                         disabled={isLoading}
                         style={{
-                            background: "#166534", color: "white", border: "none",
+                            background: "var(--hover-bg, #FFFFFF)",
+                            color: "var(--hover-text, #dc2626)",
+                            border: "1px solid #dc2626",
                             padding: "0.75rem 1.5rem", borderRadius: "6px",
-                            cursor: "pointer", fontWeight: "600", fontSize: "0.9rem",
-                            display: "flex", alignItems: "center", gap: "0.5rem",
+                            cursor: "pointer", fontWeight: "520", fontSize: "0.9rem",
+                            display: "flex", alignItems: "center", gap: "0.5rem", transition: "all 0.2s",
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.setProperty("--hover-bg", "#dc2626");
+                            e.target.style.setProperty("--hover-text", "#FFFFFF");
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.removeProperty("--hover-bg");
+                            e.target.style.removeProperty("--hover-text");
                         }}
                     >
-                        📊 Преземи Excel
+                         Преземи Excel
                     </button>
                 </div>
             </div>
@@ -109,7 +129,7 @@ function ReportsPage() {
                             onChange={(e) => setStatusFilter(e.target.value)}
                             style={{
                                 padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
-                                borderRadius: "6px", fontSize: "0.9rem",
+                                borderRadius: "6px", fontSize: "0.9rem", background:"#FFFFFF", color:"#000000"
                             }}
                         >
                             <option value="">Сите пописи</option>
@@ -122,7 +142,7 @@ function ReportsPage() {
                             onChange={(e) => setSelectedCensusId(e.target.value)}
                             style={{
                                 padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
-                                borderRadius: "6px", fontSize: "0.9rem", minWidth: "200px",
+                                borderRadius: "6px", fontSize: "0.9rem", minWidth: "200px", background:"#FFFFFF", color:"#000000"
                             }}
                         >
                             <option value="">Избери попис...</option>
@@ -141,25 +161,45 @@ function ReportsPage() {
                                 onClick={() => handleDownload(() => downloadCensusPdf(selectedCensusId))}
                                 disabled={isLoading}
                                 style={{
-                                    background: "#dc2626", color: "white", border: "none",
+                                    background: "var(--hover-bg, #FFFFFF)",
+                                    color: "var(--hover-text, #dc2626)",
+                                    border: "1px solid #dc2626",
                                     padding: "0.75rem 1.5rem", borderRadius: "6px",
-                                    cursor: "pointer", fontWeight: "600", fontSize: "0.9rem",
-                                    display: "flex", alignItems: "center", gap: "0.5rem",
+                                    cursor: "pointer", fontWeight: "520", fontSize: "0.9rem",
+                                    display: "flex", alignItems: "center", gap: "0.5rem", transition: "all 0.2s",
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.target.style.setProperty("--hover-bg", "#dc2626");
+                                    e.target.style.setProperty("--hover-text", "#FFFFFF");
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.target.style.removeProperty("--hover-bg");
+                                    e.target.style.removeProperty("--hover-text");
                                 }}
                             >
-                                📄 Преземи PDF
+                                 Преземи PDF
                             </button>
                             <button
                                 onClick={() => handleDownload(() => downloadCensusExcel(selectedCensusId))}
                                 disabled={isLoading}
                                 style={{
-                                    background: "#166534", color: "white", border: "none",
+                                    background: "var(--hover-bg, #FFFFFF)",
+                                    color: "var(--hover-text, #dc2626)",
+                                    border: "1px solid #dc2626",
                                     padding: "0.75rem 1.5rem", borderRadius: "6px",
-                                    cursor: "pointer", fontWeight: "600", fontSize: "0.9rem",
-                                    display: "flex", alignItems: "center", gap: "0.5rem",
+                                    cursor: "pointer", fontWeight: "520", fontSize: "0.9rem",
+                                    display: "flex", alignItems: "center", gap: "0.5rem", transition: "all 0.2s",
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.target.style.setProperty("--hover-bg", "#dc2626");
+                                    e.target.style.setProperty("--hover-text", "#FFFFFF");
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.target.style.removeProperty("--hover-bg");
+                                    e.target.style.removeProperty("--hover-text");
                                 }}
                             >
-                                📊 Преземи Excel
+                                 Преземи Excel
                             </button>
                         </div>
                     )}
@@ -172,15 +212,6 @@ function ReportsPage() {
                 </div>
             )}
 
-            {/* Info poraka za mock rezim */}
-            <div style={{
-                background: "#fef9c3", border: "1px solid #fde68a",
-                borderRadius: "8px", padding: "1rem",
-            }}>
-                <p style={{ color: "#854d0e", fontSize: "0.9rem", margin: 0 }}>
-                    ⚠️ Моментално во mock режим — download ке работи кога ке се превземе со вистинскиот API.
-                </p>
-            </div>
         </div>
     );
 }

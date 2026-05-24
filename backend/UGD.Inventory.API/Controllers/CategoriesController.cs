@@ -60,14 +60,20 @@ public class CategoriesController : ControllerBase
         {
             Name = dto.Name,
             Description = dto.Description,
+            ParentCategoryId = dto.ParentCategoryId, // DODADENO
         };
-
         _context.Categories.Add(category);
         await _context.SaveChangesAsync();
-
         return CreatedAtAction(nameof(GetById),
             new { id = category.Id },
             new { category.Id, category.Name });
+    }
+
+    public class CreateCategoryDto
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public int? ParentCategoryId { get; set; } // DODADENO
     }
 
     // DELETE /api/categories/{id}
@@ -81,10 +87,4 @@ public class CategoriesController : ControllerBase
         await _context.SaveChangesAsync();
         return NoContent();
     }
-}
-
-public class CreateCategoryDto
-{
-    public string Name { get; set; } = string.Empty;
-    public string? Description { get; set; }
 }

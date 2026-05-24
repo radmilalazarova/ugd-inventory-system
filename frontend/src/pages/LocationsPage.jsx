@@ -11,10 +11,10 @@ const locationTypeLabel = (type) => {
 
 const locationTypeColor = (type) => {
   const map = {
-    Office:    { bg: "#DBEAFE", text: "#1E40AF" },
-    Hall:      { bg: "#DCFCE7", text: "#166534" },
-    Warehouse: { bg: "#FEF9C3", text: "#854D0E" },
-    Other:     { bg: "#F1F5F9", text: "#475569" },
+      Office: { bg: "#F9FAFB", text: "#313539" },
+      Hall: { bg: "#F9FAFB", text: "#313539" },
+      Warehouse: { bg: "#F9FAFB", text: "#313539" },
+      Other: { bg: "#F9FAFB", text: "#313539" },
   };
   return map[type] ?? { bg: "#F1F5F9", text: "#475569" };
 };
@@ -30,14 +30,12 @@ function LocationsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError]   = useState(null);
   const [form, setForm] = useState({
-    building: "", floor: "", room: "", type: "Office",
+    building: "", floor: "", room: "", type: "Office", 
   });
 
   const isAdminOrStaff =
     user?.roles?.includes("Inventory-Admin") ||
     user?.roles?.includes("Inventory-Staff");
-
-  useEffect(() => { fetchLocations(); }, []);
 
   const fetchLocations = async () => {
     try {
@@ -51,6 +49,10 @@ function LocationsPage() {
     }
   };
 
+    useEffect(() => {
+        void fetchLocations(); // eslint-disable-line
+    }, []);
+
   const handleDelete = async (id) => {
     if (!window.confirm("Дали сакаш да ја избришеш оваа локација?")) return;
     try {
@@ -63,7 +65,7 @@ function LocationsPage() {
 
   const handleSubmit = async () => {
     setFormError(null);
-    if (!form.building || !form.floor || !form.room) {
+    if (!form.building || !form.floor || !form.room || !form.type) {
       setFormError("Сите полиња се задолжителни.");
       return;
     }
@@ -72,7 +74,7 @@ function LocationsPage() {
       const newLocation = await createLocation(form);
       setLocations((prev) => [...prev, newLocation]);
       setShowModal(false);
-      setForm({ building: "", floor: "", room: "", type: "Office" });
+      setForm({ building: "", floor: "", room: "", type: "", });
     } catch {
       setFormError("Грешка при зачувување.");
     } finally {
@@ -91,7 +93,8 @@ function LocationsPage() {
   const inputStyle = {
     width: "100%", padding: "0.6rem 0.875rem",
     border: "1.5px solid #D1D5DB", borderRadius: "8px",
-    fontSize: "0.9rem", boxSizing: "border-box",
+      fontSize: "0.9rem", boxSizing: "border-box",
+      background: "#FFFFFF", color: "#313539",
   };
 
   const labelStyle = {
@@ -108,18 +111,35 @@ function LocationsPage() {
       }}>
         <div>
           <h1 style={{ color: "#313539", margin: 0 }}>Локации</h1>
-          <p style={{ color: "#6B7280", margin: "4px 0 0", fontSize: "0.9rem" }}>
+                  <p style={{ color: "#6B7280", margin: "1rem 0 0", fontSize: "0.9rem" }}>
             Управување со локации на средствата.
           </p>
         </div>
         {isAdminOrStaff && (
           <button
-            onClick={() => setShowModal(true)}
-            style={{
-              background: "#D92027", color: "white", border: "none",
-              padding: "0.6rem 1.2rem", borderRadius: "8px",
-              cursor: "pointer", fontWeight: "600",
-            }}
+                      onClick={() => {
+                          setForm({ building: "", floor: "", room: "", type: "" });
+                          setShowModal(true)
+                      }}
+                      style={{
+                          background: "var(--hover-bg, #FFFFFF)",
+                          color: "var(--hover-text, #dc2626)",
+                          border: "1px solid #dc2626",
+                          padding: "0.75rem",
+                          borderRadius: "8px",
+                          cursor: "pointer",
+                          fontWeight: "520",
+                          fontSize: "0.95rem",
+                          transition: "all 0.2s"
+                      }}
+                      onMouseEnter={(e) => {
+                          e.target.style.setProperty("--hover-bg", "#dc2626");
+                          e.target.style.setProperty("--hover-text", "#FFFFFF");
+                      }}
+                      onMouseLeave={(e) => {
+                          e.target.style.removeProperty("--hover-bg");
+                          e.target.style.removeProperty("--hover-text");
+                      }}
           >
             + Додај локација
           </button>
@@ -134,13 +154,16 @@ function LocationsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{ flex: 1, padding: "0.5rem 1rem",
-            border: "1px solid #D1D5DB", borderRadius: "6px", fontSize: "0.9rem" }}
+              border: "1px solid #D1D5DB", borderRadius: "6px", fontSize: "0.9rem", background: "#FFFFFF", color: "#000000",
+}}
         />
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          style={{ padding: "0.5rem 1rem", border: "1px solid #D1D5DB",
-            borderRadius: "6px", fontSize: "0.9rem" }}
+                  style={{
+                      padding: "0.5rem 1rem", border: "1px solid #dc2626",
+                      borderRadius: "6px", fontSize: "0.9rem", background: "var(--hover-bg, #FFFFFF)",
+                      color: "var(--hover-text, #dc2626)", cursor: "pointer", }}
         >
           <option value="">Сите типови</option>
           <option value="Office">Канцеларија</option>
@@ -217,11 +240,20 @@ function LocationsPage() {
                       <button
                         onClick={() => handleDelete(loc.id)}
                         style={{
-                          background: "#FEE2E2", color: "#D92027",
-                          border: "1px solid #FECACA",
+                            background: "var(--hover-bg, #FFFFFF)",
+                            color: "var(--hover-text, #dc2626)",
+                            border: "1px solid #dc2626",
                           padding: "0.3rem 0.7rem", borderRadius: "6px",
-                          cursor: "pointer", fontSize: "0.8rem", fontWeight: "600",
-                        }}
+                            cursor: "pointer", fontSize: "0.8rem", fontWeight: "520", transition: "all 0.2s"
+                                  }}
+                                  onMouseEnter={(e) => {
+                                      e.target.style.setProperty("--hover-bg", "#dc2626");
+                                      e.target.style.setProperty("--hover-text", "#FFFFFF");
+                                  }}
+                                  onMouseLeave={(e) => {
+                                      e.target.style.removeProperty("--hover-bg");
+                                      e.target.style.removeProperty("--hover-text");
+                                  }}
                       >
                         Избриши
                       </button>
@@ -236,7 +268,12 @@ function LocationsPage() {
 
       {/* Modal за додавање */}
       {showModal && (
-        <Modal title="📍 Додај нова локација" onClose={() => setShowModal(false)}>
+              <Modal title="Додај нова локација" onClose={() => {
+                  setShowModal(false);
+                  setFormError(null);
+                  setForm({ building: "", floor: "", room: "", type: "" });
+              }}
+              >
           {formError && (
             <div style={{
               background: "#FFF1F1", border: "1px solid #FECACA",
@@ -247,7 +284,7 @@ function LocationsPage() {
             </div>
           )}
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.85rem", background:"FFFFFF"}}>
             {[
               { label: "Зграда *", name: "building", placeholder: "пр. Зграда А" },
               { label: "Кат *",    name: "floor",    placeholder: "пр. Кат 1" },
@@ -271,7 +308,8 @@ function LocationsPage() {
                 value={form.type}
                 onChange={(e) => setForm((p) => ({ ...p, type: e.target.value }))}
                 style={inputStyle}
-              >
+               >
+                <option value="">- Избери Тип -</option>
                 <option value="Office">Канцеларија</option>
                 <option value="Hall">Сала</option>
                 <option value="Warehouse">Магацин</option>
@@ -284,21 +322,54 @@ function LocationsPage() {
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              style={{
-                flex: 1, background: "#D92027", color: "white",
-                border: "none", padding: "0.75rem", borderRadius: "8px",
-                cursor: "pointer", fontWeight: "600",
-              }}
+                          style={{
+                              flex: 1,
+                              background: "var(--hover-bg, #FFFFFF)",
+                              color: "var(--hover-text, #dc2626)",
+                              border: "1px solid #dc2626",
+                              padding: "0.75rem",
+                              borderRadius: "8px",
+                              cursor: "pointer",
+                              fontWeight: "520",
+                              fontSize: "0.95rem",
+                              transition: "all 0.2s"
+                          }}
+                          onMouseEnter={(e) => {
+                              e.target.style.setProperty("--hover-bg", "#dc2626");
+                              e.target.style.setProperty("--hover-text", "#FFFFFF");
+                          }}
+                          onMouseLeave={(e) => {
+                              e.target.style.removeProperty("--hover-bg");
+                              e.target.style.removeProperty("--hover-text");
+                          }}
             >
-              {isSubmitting ? "Зачувување..." : "✓ Зачувај локација"}
+              {isSubmitting ? "Зачувување..." : "Зачувај локација"}
             </button>
             <button
-              onClick={() => setShowModal(false)}
-              style={{
-                flex: 1, background: "#F9FAFB", color: "#374151",
-                border: "1px solid #D1D5DB", padding: "0.75rem",
-                borderRadius: "8px", cursor: "pointer",
-              }}
+                          onClick={() => { setShowModal(false);
+                              setForm({ building: "", floor: "", room: "", type: "" });
+                              setFormError(null);
+                          }}
+                          style={{
+                              flex: 1,
+                              background: "var(--hover-bg, #FFFFFF)",
+                              color: "var(--hover-text, #dc2626)",
+                              border: "1px solid #dc2626",
+                              padding: "0.75rem",
+                              borderRadius: "8px",
+                              cursor: "pointer",
+                              fontWeight: "520",
+                              fontSize: "0.95rem",
+                              transition: "all 0.2s"
+                          }}
+                          onMouseEnter={(e) => {
+                              e.target.style.setProperty("--hover-bg", "#dc2626");
+                              e.target.style.setProperty("--hover-text", "#FFFFFF");
+                          }}
+                          onMouseLeave={(e) => {
+                              e.target.style.removeProperty("--hover-bg");
+                              e.target.style.removeProperty("--hover-text");
+                          }}
             >
               Откажи
             </button>

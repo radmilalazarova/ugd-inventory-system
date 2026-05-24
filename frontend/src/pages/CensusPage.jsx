@@ -26,13 +26,19 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
     const [newDate, setNewDate] = useState(
     new Date().toISOString().split("T")[0] // Денешен датум во YYYY-MM-DD формат
 );
+    const resetForm = () => {
+        setNewYear(new Date().getFullYear());
+        setNewDate(new Date().toISOString().split("T")[0]);
+        setSelectedEmployees([]);
+    };
+
+    const handleCloseForm = () => {
+        setShowCreateForm(false);
+        resetForm();
+    };
 
     const isAdmin = user?.roles?.includes("Inventory-Admin");
 
-    useEffect(() => {
-        fetchCensuses();
-        fetchEmployees();
-    }, []);
 
     const fetchCensuses = async () => {
         try {
@@ -46,14 +52,24 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
         }
     };
 
-    const fetchEmployees = async () => {
-    try {
-        const data = await getEmployees();
-        setEmployees(data);
-    } catch {
-        console.error("Грешка при вчитување на вработени.");
-    }
-    };
+    useEffect(() => {
+        const load = async () => {
+            try {
+                setIsLoading(true);
+                const [censusData, employeeData] = await Promise.all([
+                    getCensuses(),
+                    getEmployees(),
+                ]);
+                setCensuses(censusData);
+                setEmployees(employeeData);
+            } catch {
+                setError("Грешка при вчитување.");
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        load();
+    }, []);
 
     const handleSelectCensus = async (census) => {
         setSelectedCensus(census);
@@ -76,7 +92,8 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
       year: newYear,
       employeeIds: selectedEmployees, 
     });
-    setShowCreateForm(false);
+      setShowCreateForm(false);
+      resetForm();
     fetchCensuses();
   } catch (err) {
     alert(err.message);
@@ -101,7 +118,7 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                 <div>
                     <h1 style={{ color: "#1e3a5f", margin: 0 }}>Попис</h1>
-                    <p style={{ color: "#64748b", margin: "1rem 0 0" }}>
+                    <p style={{ color: "#64748b", margin: "1rem 0 0", fontSize: "0.9rem" }}>
                         Активни пописни листи и проверка на состојба.
                     </p>
                 </div>
@@ -109,9 +126,23 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
                     <button
                         onClick={() => setShowCreateForm(true)}
                         style={{
-                            background: "#1e40af", color: "white", border: "none",
-                            padding: "0.6rem 1.2rem", borderRadius: "6px",
-                            cursor: "pointer", fontWeight: "600",
+                            background: "var(--hover-bg, #FFFFFF)",
+                            color: "var(--hover-text, #dc2626)",
+                            border: "1px solid #dc2626",
+                            padding: "0.75rem",
+                            borderRadius: "8px",
+                            cursor: "pointer",
+                            fontWeight: "520",
+                            fontSize: "0.95rem",
+                            transition: "all 0.2s"
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.setProperty("--hover-bg", "#dc2626");
+                            e.target.style.setProperty("--hover-text", "#FFFFFF");
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.removeProperty("--hover-bg");
+                            e.target.style.removeProperty("--hover-text");
                         }}
                     >
                         + Нов попис
@@ -123,8 +154,8 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
             {/* Create Census Modal */}
 {showCreateForm && (
   <Modal
-    title="📋 Креирај нов попис"
-    onClose={() => setShowCreateForm(false)}
+    title="Креирај нов попис"
+    onClose={handleCloseForm}
   >
     <div style={{
       display: "flex",
@@ -153,7 +184,9 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
             width: "100%",
             padding: "0.7rem",
             border: "1px solid #D1D5DB",
-            borderRadius: "8px",
+              borderRadius: "8px",
+              background: "#FFFFFF",
+            color:"#000000"
           }}
         />
       </div>
@@ -172,12 +205,24 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
         <input
           type="date"
           value={newDate}
-          onChange={(e) => setNewDate(e.target.value)}
+          onChange={(e) => {
+      const selectedDate = e.target.value;
+      setNewDate(selectedDate);
+      
+      // Ако има избран датум, извлечи ја годината од него и ажурирај го newYear
+      if (selectedDate) {
+        const year = new Date(selectedDate).getFullYear();
+        setNewYear(year);
+      }
+    }}
           style={{
             width: "100%",
             padding: "0.7rem",
             border: "1px solid #D1D5DB",
-            borderRadius: "8px",
+              borderRadius: "8px",
+              background: "#FFFFFF",
+              color: "#000000",
+              colorScheme: "light",
           }}
         />
       </div>
@@ -246,48 +291,73 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
         </div>
       </div>
 
-      {/* Buttons */}
-      <div style={{
-        display: "flex",
-        justifyContent: "flex-end",
-        gap: "0.75rem",
-        marginTop: "1rem"
-      }}>
-        <button
-          onClick={() => setShowCreateForm(false)}
-          style={{
-            padding: "0.7rem 1.2rem",
-            borderRadius: "8px",
-            border: "1px solid #D1D5DB",
-            background: "white",
-            cursor: "pointer"
-          }}
-        >
-          Откажи
-        </button>
-
-        <button
-          onClick={handleCreateCensus}
-          style={{
-            background: "#D92027",
-            color: "white",
-            border: "none",
-            padding: "0.7rem 1.3rem",
-            borderRadius: "8px",
-            cursor: "pointer",
-            fontWeight: "600"
-          }}
-        >
-          ✓ Креирај попис
-        </button>
-      </div>
+                        {/* Buttons */}
+                        <div style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            gap: "0.75rem",
+                            marginTop: "1.5rem"
+                        }}>
+                            <button
+                                onClick={handleCreateCensus}
+                                style={{
+                                    flex: 1,
+                                    minWidth: "140px",
+                                    background: "var(--hover-bg, #FFFFFF)",
+                                    color: "var(--hover-text, #dc2626)",
+                                    border: "1px solid #dc2626",
+                                    padding: "0.75rem",
+                                    borderRadius: "8px",
+                                    cursor: "pointer",
+                                    fontWeight: "520",
+                                    fontSize: "0.95rem",
+                                    transition: "all 0.2s"
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.target.style.setProperty("--hover-bg", "#dc2626");
+                                    e.target.style.setProperty("--hover-text", "#FFFFFF");
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.target.style.removeProperty("--hover-bg");
+                                    e.target.style.removeProperty("--hover-text");
+                                }}
+                            >
+                                 Креирај попис
+                            </button>
+                            <button
+                                onClick={handleCloseForm}
+                                style={{
+                                    flex: 1, // Овозможува иста големина
+                                    minWidth: "140px",
+                                    background: "var(--hover-bg, #FFFFFF)",
+                                    color: "var(--hover-text, #dc2626)",
+                                    border: "1px solid #dc2626",
+                                    padding: "0.75rem",
+                                    borderRadius: "8px",
+                                    cursor: "pointer",
+                                    fontWeight: "520",
+                                    fontSize: "0.95rem",
+                                    transition: "all 0.2s"
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.target.style.setProperty("--hover-bg", "#dc2626");
+                                    e.target.style.setProperty("--hover-text", "#FFFFFF");
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.target.style.removeProperty("--hover-bg");
+                                    e.target.style.removeProperty("--hover-text");
+                                }}
+                            >
+                                Откажи
+                            </button>
+                        </div>
     </div>
   </Modal>
 )}
 
             {/* Lista na popisi */}
             {isLoading ? (
-                <p style={{ textAlign: "center", color: "#64748b" }}>Vcituvanje...</p>
+                <p style={{ textAlign: "center", color: "#64748b" }}>Вчитување...</p>
             ) : error ? (
                 <p style={{ textAlign: "center", color: "#dc2626" }}>{error}</p>
             ) : censuses.length === 0 ? (
@@ -325,8 +395,16 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
                                     <button
                                         onClick={(e) => { e.stopPropagation(); handleCompleteCensus(census.id); }}
                                         style={{
-                                            background: "#166534", color: "white", border: "none",
-                                            padding: "0.5rem 1rem", borderRadius: "6px", cursor: "pointer",
+                                            background: "var(--hover-bg, #FFFFFF)", color: "var(--hover-text, #dc2626)", border: "1px solid #dc2626",
+                                            padding: "0.5rem 1rem", borderRadius: "6px", cursor: "pointer", transition: "all 0.2s",
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            e.target.style.setProperty("--hover-bg", "#dc2626");
+                                            e.target.style.setProperty("--hover-text", "#FFFFFF");
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            e.target.style.removeProperty("--hover-bg");
+                                            e.target.style.removeProperty("--hover-text");
                                         }}
                                     >
                                         Заврши Попис
@@ -355,10 +433,10 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
                             {/* Statistiki */}
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.5rem", marginTop: "1rem" }}>
                                 {[
-                                    { label: "Вкупно", value: census.totalAssets, color: "#1e40af", bg: "#dbeafe" },
-                                    { label: "Скенирани", value: census.scannedAssets, color: "#166534", bg: "#dcfce7" },
-                                    { label: "Недостасуваат", value: census.missingAssets, color: "#991b1b", bg: "#fee2e2" },
-                                    { label: "Оштетени", value: census.damagedAssets, color: "#854d0e", bg: "#fef9c3" },
+                                    { label: "Вкупно", value: census.totalAssets, color: "#313539", bg: "#E3E3E3" },
+                                    { label: "Скенирани", value: census.scannedAssets, color: "#313539", bg: "#E3E3E3" },
+                                    { label: "Недостасуваат", value: census.missingAssets, color: "#313539", bg: "#E3E3E3" },
+                                    { label: "Оштетени", value: census.damagedAssets, color: "#313539", bg: "#E3E3E3" },
                                 ].map((stat) => (
                                     <div key={stat.label} style={{
                                         background: stat.bg, borderRadius: "6px",
@@ -414,7 +492,7 @@ const [selectedEmployees, setSelectedEmployees] = useState([]);
 
                     {/* Nedostasuvacki sredstva */}
                     <div style={{ background: "white", borderRadius: "8px", padding: "1.5rem", boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
-                        <h2 style={{ margin: "0 0 1rem", color: "#991b1b" }}>Недостасуваат ({missingAssets.length})</h2>
+                        <h2 style={{ margin: "0 0 1rem", color: "#dc2626" }}>Недостасуваат ({missingAssets.length})</h2>
                         {missingAssets.length === 0 ? (
                             <p style={{ color: "#94a3b8", textAlign: "center", padding: "1rem" }}>
                                 Сите средства се скенирани! 

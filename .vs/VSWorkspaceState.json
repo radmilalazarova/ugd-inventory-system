@@ -1,14 +1,18 @@
 {
   "ExpandedNodes": [
     "",
+    "\\backend",
     "\\backend\\UGD.Inventory.API",
-    "\\backend\\UGD.Inventory.API\\Services",
+    "\\backend\\UGD.Inventory.API\\Controllers",
     "\\backend\\UGD.Inventory.Core",
     "\\backend\\UGD.Inventory.Core\\Entities",
+    "\\backend\\UGD.Inventory.Infrastructure",
+    "\\backend\\UGD.Inventory.Infrastructure\\Data",
+    "\\backend\\UGD.Inventory.Infrastructure\\Migrations",
     "\\frontend",
     "\\frontend\\src",
-    "\\frontend\\src\\pages"
+    "\\frontend\\src\\config"
   ],
-  "SelectedNode": "\\frontend\\src\\pages\\LocationsPage.jsx",
+  "SelectedNode": "\\backend\\UGD.Inventory.Core\\Entities\\Location.cs",
   "PreviewInSolutionExplorer": false
 }

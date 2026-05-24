@@ -19,19 +19,25 @@ function CategoriesPage() {
 
   const isAdmin = user?.roles?.includes("Inventory-Admin");
 
-  useEffect(() => { fetchCategories(); }, []);
+    useEffect(() => {
+        const load = async () => {
+            try {
+                setIsLoading(true);
+                const data = await getCategories();
+                setCategories(data);
+            } catch {
+                setError("Грешка при вчитување на категориите.");
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        load();
+    }, []);
 
-  const fetchCategories = async () => {
-    try {
-      setIsLoading(true);
-      const data = await getCategories();
-      setCategories(data);
-    } catch {
-      setError("Грешка при вчитување на категориите.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    const fetchCategories = async () => {
+        const data = await getCategories();
+        setCategories(data);
+    };
 
   const handleDelete = async (id) => {
     if (!window.confirm("Дали сакаш да ја избришеш оваа категорија?")) return;
@@ -78,7 +84,8 @@ function CategoriesPage() {
   const inputStyle = {
     width: "100%", padding: "0.6rem 0.875rem",
     border: "1.5px solid #D1D5DB", borderRadius: "8px",
-    fontSize: "0.9rem", boxSizing: "border-box",
+      fontSize: "0.9rem", boxSizing: "border-box",
+      background: "#FFFFFF", color: "#313539",
   };
 
   const labelStyle = {
@@ -95,18 +102,32 @@ function CategoriesPage() {
       }}>
         <div>
           <h1 style={{ color: "#313539", margin: 0 }}>Категории</h1>
-          <p style={{ color: "#6B7280", margin: "4px 0 0", fontSize: "0.9rem" }}>
+          <p style={{ color: "#6B7280", margin: "1rem 0 0", fontSize: "0.9rem" }}>
             Управување со категории на средствата.
           </p>
         </div>
         {isAdmin && (
           <button
             onClick={() => setShowModal(true)}
-            style={{
-              background: "#D92027", color: "white", border: "none",
-              padding: "0.6rem 1.2rem", borderRadius: "8px",
-              cursor: "pointer", fontWeight: "600",
-            }}
+                      style={{
+                          background: "var(--hover-bg, #FFFFFF)",
+                          color: "var(--hover-text, #dc2626)",
+                          border: "1px solid #dc2626",
+                          padding: "0.75rem",
+                          borderRadius: "8px",
+                          cursor: "pointer",
+                          fontWeight: "520",
+                          fontSize: "0.95rem",
+                          transition: "all 0.2s"
+                      }}
+                      onMouseEnter={(e) => {
+                          e.target.style.setProperty("--hover-bg", "#dc2626");
+                          e.target.style.setProperty("--hover-text", "#FFFFFF");
+                      }}
+                      onMouseLeave={(e) => {
+                          e.target.style.removeProperty("--hover-bg");
+                          e.target.style.removeProperty("--hover-text");
+                      }}
           >
             + Нова категорија
           </button>
@@ -117,13 +138,12 @@ function CategoriesPage() {
       <div style={{ marginBottom: "1rem" }}>
         <input
           type="text"
-          placeholder="Пребарувај по ime или опис..."
+          placeholder="Пребарувај по име или опис..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{
-            width: "100%", padding: "0.5rem 1rem",
-            border: "1px solid #D1D5DB", borderRadius: "6px",
-            fontSize: "0.9rem", boxSizing: "border-box",
+              width: "100%", padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
+              borderRadius: "6px", fontSize: "0.9rem", background: "#FFFFFF", color: "#000000",
           }}
         />
       </div>
@@ -165,11 +185,20 @@ function CategoriesPage() {
                   <button
                     onClick={() => handleDelete(cat.id)}
                     style={{
-                      background: "#FEE2E2", color: "#D92027",
-                      border: "1px solid #FECACA",
-                      padding: "0.3rem 0.7rem", borderRadius: "6px",
-                      cursor: "pointer", fontSize: "0.8rem", fontWeight: "600",
-                    }}
+                        background: "var(--hover-bg, #FFFFFF)",
+                        color: "var(--hover-text, #dc2626)",
+                        border: "1px solid #dc2626",
+                        padding: "0.3rem 0.7rem", borderRadius: "6px", transition: "all 0.2s",
+                      cursor: "pointer", fontSize: "0.8rem", fontWeight: "520",
+                              }}
+                              onMouseEnter={(e) => {
+                                  e.target.style.setProperty("--hover-bg", "#dc2626");
+                                  e.target.style.setProperty("--hover-text", "#FFFFFF");
+                              }}
+                              onMouseLeave={(e) => {
+                                  e.target.style.removeProperty("--hover-bg");
+                                  e.target.style.removeProperty("--hover-text");
+                              }}
                   >
                     Избриши
                   </button>
@@ -201,12 +230,25 @@ function CategoriesPage() {
                     {isAdmin && (
                       <button
                         onClick={() => handleDelete(sub.id)}
-                        style={{
-                          background: "#FEE2E2", color: "#D92027",
-                          border: "1px solid #FECACA",
-                          padding: "0.3rem 0.7rem", borderRadius: "6px",
-                          cursor: "pointer", fontSize: "0.8rem", fontWeight: "600",
-                        }}
+                                style={{
+                                    background: "var(--hover-bg, #FFFFFF)",
+                                    color: "var(--hover-text, #dc2626)",
+                                    border: "1px solid #dc2626",
+                                    padding: "0.3rem 0.7rem",
+                                    borderRadius: "6px",
+                                    cursor: "pointer",
+                                    fontWeight: "520",
+                                    fontSize: "0.8rem",
+                                    transition: "all 0.2s"
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.target.style.setProperty("--hover-bg", "#dc2626");
+                                    e.target.style.setProperty("--hover-text", "#FFFFFF");
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.target.style.removeProperty("--hover-bg");
+                                    e.target.style.removeProperty("--hover-text");
+                                }}
                       >
                         Избриши
                       </button>
@@ -226,7 +268,7 @@ function CategoriesPage() {
 
       {/* Modal */}
       {showModal && (
-        <Modal title="🗂️ Нова категорија" onClose={() => setShowModal(false)}>
+        <Modal title="Нова категорија" onClose={() => setShowModal(false)}>
           {formError && (
             <div style={{
               background: "#FFF1F1", border: "1px solid #FECACA",
@@ -237,8 +279,8 @@ function CategoriesPage() {
             </div>
           )}
 
-          <div style={{ marginBottom: "0.85rem" }}>
-            <label style={labelStyle}>Ime на категорија *</label>
+          <div style={{ marginBottom: "0.85rem"}}>
+            <label style={labelStyle}>Име на категорија *</label>
             <input
               type="text"
               placeholder="пр. ИТ Опрема"
@@ -279,21 +321,51 @@ function CategoriesPage() {
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              style={{
-                flex: 1, background: "#D92027", color: "white",
-                border: "none", padding: "0.75rem", borderRadius: "8px",
-                cursor: "pointer", fontWeight: "600",
-              }}
+                          style={{
+                              flex: 1,
+                              background: "var(--hover-bg, #FFFFFF)",
+                              color: "var(--hover-text, #dc2626)",
+                              border: "1px solid #dc2626",
+                              padding: "0.75rem",
+                              borderRadius: "8px",
+                              cursor: "pointer",
+                              fontWeight: "520",
+                              fontSize: "0.95rem",
+                              transition: "all 0.2s"
+                          }}
+                          onMouseEnter={(e) => {
+                              e.target.style.setProperty("--hover-bg", "#dc2626");
+                              e.target.style.setProperty("--hover-text", "#FFFFFF");
+                          }}
+                          onMouseLeave={(e) => {
+                              e.target.style.removeProperty("--hover-bg");
+                              e.target.style.removeProperty("--hover-text");
+                          }}
             >
-              {isSubmitting ? "Зачувување..." : "✓ Зачувај категорија"}
+              {isSubmitting ? "Зачувување..." : "Зачувај категорија"}
             </button>
             <button
               onClick={() => setShowModal(false)}
-              style={{
-                flex: 1, background: "#F9FAFB", color: "#374151",
-                border: "1px solid #D1D5DB", padding: "0.75rem",
-                borderRadius: "8px", cursor: "pointer",
-              }}
+                          style={{
+                              flex: 1,
+                              background: "var(--hover-bg, #FFFFFF)",
+                              color: "var(--hover-text, #dc2626)",
+                              border: "1px solid #dc2626",
+                              padding: "0.75rem",
+                              borderRadius: "8px",
+                              cursor: "pointer",
+                              fontWeight: "520",
+                              fontSize: "0.95rem",
+                              transition: "all 0.2s"
+                          }}
+                          onMouseEnter={(e) => {
+                              e.target.style.setProperty("--hover-bg", "#dc2626");
+                              e.target.style.setProperty("--hover-text", "#FFFFFF");
+                          }}
+                          onMouseLeave={(e) => {
+                              e.target.style.removeProperty("--hover-bg");
+                              e.target.style.removeProperty("--hover-text");
+                          }}
             >
               Откажи
             </button>

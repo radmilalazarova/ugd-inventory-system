@@ -30,35 +30,18 @@ public class RoleService : IRoleService
 
     public string GetUserRole(ClaimsPrincipal user)
     {
-        // Земи ги сите "groups" claims од токенот
-        // Azure AD ги праќа групите како листа на Object IDs
-        var userGroups = user.Claims
-            .Where(c => c.Type == "groups")
-            .Select(c => c.Value)
-            .ToList();
+        // Citaj ja ulogata od ClaimTypes.Role (JWT token)
+        var role = user.FindFirst(ClaimTypes.Role)?.Value;
 
-        // Читај ги Group Object IDs од appsettings.json
-        var adminGroupId = _configuration["AzureAdGroups:Admin"];
-        var staffGroupId = _configuration["AzureAdGroups:Staff"];
-        var commissionGroupId = _configuration["AzureAdGroups:Commission"];
-        var managerGroupId = _configuration["AzureAdGroups:Manager"];
-
-        // Провери по приоритет — Admin прв, потоа останатите
-        // Корисникот може да биде во повеќе групи, земаме највисока улога
-        if (adminGroupId != null && userGroups.Contains(adminGroupId))
-            return "Inventory-Admin";
-
-        if (staffGroupId != null && userGroups.Contains(staffGroupId))
-            return "Inventory-Staff";
-
-        if (commissionGroupId != null && userGroups.Contains(commissionGroupId))
-            return "Inventory-Commission";
-
-        if (managerGroupId != null && userGroups.Contains(managerGroupId))
-            return "Inventory-Manager";
-
-        // Ако не е во ниту една специјална група — обичен вработен
-        return "Inventory-Employee";
+        return role switch
+        {
+            "Administrator" => "Inventory-Admin",
+            "Referent" => "Inventory-Staff",
+            "Commission" => "Inventory-Commission",
+            "Manager" => "Inventory-Manager",
+            "Employee" => "Inventory-Employee",
+            _ => "Inventory-Employee"
+        };
     }
 
     public bool IsInRole(ClaimsPrincipal user, string role)
