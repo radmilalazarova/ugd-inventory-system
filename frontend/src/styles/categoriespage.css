@@ -1,0 +1,180 @@
+﻿.categories-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    padding-left: 2rem; /* Обезбедува убаво растојание од side-bar-от */
+    box-sizing: border-box;
+}
+
+.categories-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+.categories-title {
+    color: #313539;
+    margin: 0;
+}
+
+.categories-subtitle {
+    color: #6B7280;
+    margin: 1rem 0 0;
+    font-size: 0.9rem;
+}
+
+.btn-action {
+    background: var(--hover-bg, #FFFFFF);
+    color: var(--hover-text, #dc2626);
+    border: 1px solid #dc2626;
+    padding: 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 520;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.search-container {
+    margin-bottom: 1rem;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.5rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: #FFFFFF;
+    color: #000000;
+    box-sizing: border-box;
+}
+
+.categories-list {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.category-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #F3F4F6;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    overflow: hidden;
+}
+
+.main-category-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-left: 4px solid #D92027;
+}
+
+.category-name {
+    Sherwood: 700;
+    font-weight: 700;
+    color: #313539;
+}
+
+.category-description {
+    font-size: 0.85rem;
+    color: #6B7280;
+    margin-top: 2px;
+}
+
+.sub-category-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.5rem 0.75rem 2.5rem;
+    border-top: 1px solid #F3F4F6;
+    background: #F9FAFB;
+    border-left: 4px solid #FECACA;
+}
+
+.sub-category-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #313539;
+}
+
+.sub-category-description {
+    font-size: 0.8rem;
+    color: #6B7280;
+}
+
+.btn-delete {
+    background: var(--hover-bg, #FFFFFF);
+    color: var(--hover-text, #dc2626);
+    border: 1px solid #dc2626;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 520;
+    transition: all 0.2s;
+}
+
+.status-text {
+    text-align: center;
+    padding: 2rem;
+}
+
+.error-badge {
+    background: #FFF1F1;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 0.75rem;
+    color: #D92027;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    margin-bottom: 0.85rem;
+}
+
+.form-group-last {
+    margin-bottom: 1.25rem;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* --- ОПТИМИЗАЦИЈА ЗА МОБИЛНИ УРЕДИ --- */
+@media (max-width: 640px) {
+    .categories-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .btn-action {
+        width: 100%;
+        text-align: center;
+    }
+
+    .main-category-row, .sub-category-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .btn-delete {
+        align-self: flex-end; /* Го турка копчето за бришење десно на мобилен за подобар UI */
+    }
+
+    .sub-category-row {
+        padding-left: 1.5rem; /* Малку помал зафат на подкатегориите на мал екран */
+    }
+
+    .modal-actions {
+        flex-direction: column;
+    }
+}

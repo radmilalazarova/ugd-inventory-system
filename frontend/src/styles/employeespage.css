@@ -1,0 +1,148 @@
+﻿.employees-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    padding-left: 2rem; /* Обезбедува убаво растојание од side-bar-от */
+    box-sizing: border-box;
+}
+
+.employees-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+.employees-title {
+    color: #1e3a5f;
+    margin: 0;
+}
+
+.employees-subtitle {
+    color: #64748b;
+    margin: 1rem 0 0;
+    font-size: 0.9rem;
+}
+
+.counter-badge {
+    background: #DC2626;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    color: #FFFFFF;
+    white-space: nowrap;
+}
+
+.filters-container {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.search-input {
+    flex: 1;
+    padding: 0.5rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    min-width: 200px;
+    background: #FFFFFF;
+    color: #000000;
+    box-sizing: border-box;
+}
+
+.filter-select {
+    padding: 0.5rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: #FFFFFF;
+    color: #000000;
+    cursor: pointer;
+}
+
+.table-wrapper {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    overflow-x: auto; /* Овозможува хоризонтално скролање на мобилен */
+    -webkit-overflow-scrolling: touch;
+}
+
+.employees-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px; /* Спречува табелата да се згмечи на мали екрани */
+}
+
+.th-row {
+    background: #f1f5f9;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.table-th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.table-td {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.employee-name {
+    font-weight: 600;
+}
+
+.employee-email-link {
+    color: #1e40af;
+    text-decoration: none;
+}
+
+    .employee-email-link:hover {
+        text-decoration: underline;
+    }
+
+.role-badge {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-text {
+    text-align: center;
+    padding: 2rem;
+}
+
+/* --- ОПТИМИЗАЦИЈА ЗА МОБИЛНИ УРЕДИ --- */
+@media (max-width: 640px) {
+    .employees-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .counter-badge {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    .filters-container {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .filter-select {
+        width: 100%;
+    }
+}

@@ -7,6 +7,7 @@ import QrCodeModal from "../components/QrCodeModal";
 import { getCategories } from "../services/categoryService";
 import { getLocations } from "../services/locationService";
 import { getEmployees } from "../services/employeeService";
+import "../styles/assetspage.css"; // Импорт на новокреираниот CSS фајл
 
 function AssetsPage() {
     // --- DEFINIRANJE NA SOSTOJBA (STATE) ---
@@ -130,10 +131,10 @@ function AssetsPage() {
     return (
         <div>
             {/* --- HEADER SEKCIJA --- */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+            <div className="assets-page-header">
                 <div>
-                    <h1 style={{ color: "#000000", margin: 0 }}>Средства</h1>
-                    <p style={{ color: "#6B7280", margin: "1rem 0 0", fontSize: "0.9rem" }}>
+                    <h1 className="assets-page-title">Средства</h1>
+                    <p className="assets-page-subtitle">
                         Преглед и управување со инвентарот на УГД.
                     </p>
                 </div>
@@ -141,17 +142,7 @@ function AssetsPage() {
                 {isAdminOrStaff && (
                     <button
                         onClick={() => setShowForm(true)}
-                        style={{
-                            background: "var(--hover-bg, #FFFFFF)",
-                            color: "var(--hover-text, #dc2626)",
-                            border: "1px solid #dc2626",
-                            padding: "0.6rem 1.2rem",
-                            borderRadius: "6px",
-                            cursor: "pointer",
-                            fontWeight: "500",
-                            fontSize: "0.95rem",
-                            transition: "all 0.2s"
-                        }}
+                        className="assets-primary-btn"
                         onMouseEnter={(e) => {
                             e.target.style.setProperty("--hover-bg", "#dc2626");
                             e.target.style.setProperty("--hover-text", "#FFFFFF");
@@ -167,26 +158,18 @@ function AssetsPage() {
             </div>
 
             {/* --- KONTROLI ZA FILTRIRANJE --- */}
-            <div style={{ display: "flex", gap: "1rem", marginBottom: "1rem" }}>
+            <div className="assets-filters-container">
                 <input
                     type="text"
                     placeholder="Пребарувај по име или инвентарен број..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    style={{
-                        flex: 1, padding: "0.5rem 1rem", border: "1px solid #cbd5e1",
-                        borderRadius: "6px", fontSize: "0.9rem", background: "#FFFFFF", color: "#000000",
-                    }}
+                    className="assets-search-input"
                 />
                 <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    style={{
-                        padding: "0.5rem 1rem", border: "1px solid #dc2626",
-                        borderRadius: "6px", fontSize: "0.9rem", background: "var(--hover-bg, #FFFFFF)",
-                        color: "var(--hover-text, #dc2626)", cursor: "pointer",
-                    }}
-
+                    className="assets-status-select"
                 >
                     <option value="">Сите статуси</option>
                     <option value="New">Ново</option>
@@ -198,19 +181,10 @@ function AssetsPage() {
 
             {/* Batch Print - OVDE */}
             {selectedForBatch.length > 0 && (
-                <div style={{ marginBottom: "1rem" }}>
+                <div className="assets-batch-container">
                     <button
                         onClick={handleBatchPrint}
-                        style={{
-                            background: "var(--hover-bg, #FFFFFF)",
-                            color: "var(--hover-text, #dc2626)",
-                            border: "1px solid #dc2626",
-                            padding: "0.6rem 1.2rem",
-                            borderRadius: "6px",
-                            cursor: "pointer",
-                            fontWeight: "600",
-                            transition: "all 0.2s"
-                        }}
+                        className="assets-batch-btn"
                         onMouseEnter={(e) => {
                             e.target.style.setProperty("--hover-bg", "#dc2626");
                             e.target.style.setProperty("--hover-text", "#FFFFFF");
@@ -226,17 +200,17 @@ function AssetsPage() {
             )}
 
             {/* --- TABELA SO PODATOCI --- */}
-            <div style={{ background: "white", borderRadius: "8px", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", overflow: "hidden", overflowX: "auto" }}>
+            <div className="assets-table-wrapper">
                 {isLoading ? (
-                    <p style={{ textAlign: "center", padding: "2rem", color: "#64748b" }}>Вчитување...</p>
+                    <p className="assets-status-message loading">Вчитување...</p>
                 ) : error ? (
-                    <p style={{ textAlign: "center", padding: "2rem", color: "#dc2626" }}>{error}</p>
+                    <p className="assets-status-message error">{error}</p>
                 ) : filtered.length === 0 ? (
-                    <p style={{ textAlign: "center", padding: "2rem", color: "#94a3b8" }}>Нема средства за приказ.</p>
+                    <p className="assets-status-message empty">Нема средства за приказ.</p>
                 ) : (
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                    <table className="assets-table">
                         <thead>
-                            <tr style={{ background: "#f1f5f9", borderBottom: "2px solid #e2e8f0" }}>
+                            <tr className="assets-thead-tr">
                                 <th style={thStyle}>
                                     <input type="checkbox" onChange={(e) => {
                                         if (e.target.checked) {
@@ -260,7 +234,7 @@ function AssetsPage() {
                         </thead>
                         <tbody>
                             {filtered.map((asset) => (
-                                <tr key={asset.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                                <tr key={asset.id} className="assets-tbody-tr">
                                     <td style={tdStyle}>
                                         <input
                                             type="checkbox"
@@ -280,12 +254,13 @@ function AssetsPage() {
                                     <td style={tdStyle}>{asset.locationName}</td>
                                     <td style={tdStyle}>{asset.employeeName ?? "Magacin"}</td>
                                     <td style={tdStyle}>
-                                        <span style={{
-                                            padding: "0.2rem 0.6rem", borderRadius: "999px",
-                                            fontSize: "0.8rem", fontWeight: "600",
-                                            background: statusColor(asset.status).bg,
-                                            color: statusColor(asset.status).text,
-                                        }}>
+                                        <span
+                                            className="assets-status-badge"
+                                            style={{
+                                                background: statusColor(asset.status).bg,
+                                                color: statusColor(asset.status).text,
+                                            }}
+                                        >
                                             {statusLabel(asset.status)}
                                         </span>
                                     </td>
@@ -293,16 +268,7 @@ function AssetsPage() {
                                     <td style={tdStyle}>
                                         <button
                                             onClick={() => setSelectedAssetForQr(asset)}
-                                            style={{
-                                                background: "var(--hover-bg, #FFFFFF)",
-                                                color: "var(--hover-text, #dc2626)",
-                                                border: "1px solid #dc2626",
-                                                padding: "0.3rem 0.7rem",
-                                                borderRadius: "4px",
-                                                cursor: "pointer",
-                                                fontSize: "0.8rem",
-                                                transition: "all 0.2s"
-                                            }}
+                                            className="assets-action-btn"
                                             onMouseEnter={(e) => {
                                                 e.target.style.setProperty("--hover-bg", "#dc2626");
                                                 e.target.style.setProperty("--hover-text", "#FFFFFF");
@@ -319,16 +285,7 @@ function AssetsPage() {
                                         <td style={tdStyle}>
                                             <button
                                                 onClick={() => handleDelete(asset.id)}
-                                                style={{
-                                                    background: "var(--hover-bg, #FFFFFF)",
-                                                    color: "var(--hover-text, #dc2626)",
-                                                    border: "1px solid #dc2626",
-                                                    padding: "0.3rem 0.7rem",
-                                                    borderRadius: "4px",
-                                                    cursor: "pointer",
-                                                    fontSize: "0.8rem",
-                                                    transition: "all 0.2s"
-                                                }}
+                                                className="assets-action-btn"
                                                 onMouseEnter={(e) => {
                                                     e.target.style.setProperty("--hover-bg", "#dc2626");
                                                     e.target.style.setProperty("--hover-text", "#FFFFFF");
@@ -452,49 +409,20 @@ function AddAssetModal({ onClose, onSaved }) {
         }
     };
 
-    // Стил за input полиња
-    const inputStyle = {
-        width: "100%", padding: "0.5rem 0.75rem",
-        border: "1px solid #D1D5DB", borderRadius: "6px",
-        fontSize: "0.9rem", boxSizing: "border-box",
-        background: "#FFFFFF", color: "#313539",
-    };
-
     return (
-        <div style={{
-            position: "fixed", inset: 0,
-            background: "rgba(0,0,0,0.5)",
-            display: "flex", alignItems: "center",
-            justifyContent: "center", zIndex: 1000,
-        }}>
-            <div style={{
-                background: "white", borderRadius: "12px",
-                width: "520px", maxHeight: "90vh", overflowY: "auto",
-                boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-            }}>
+        <div className="modal-overlay">
+            <div className="modal-content">
                 {/* Modal Header */}
-                <div style={{
-                    padding: "1.25rem 1.5rem",
-                    borderBottom: "1px solid #F3F4F6",
-                    display: "flex", justifyContent: "space-between",
-                    alignItems: "center",
-                }}>
-                    <h2 style={{ margin: 0, color: "#313539", fontSize: "1.1rem" }}>
+                <div className="modal-header">
+                    <h2 className="modal-title">
                         Додај Ново Средство
                     </h2>
-                    <button onClick={onClose} style={{
-                        background: "none", border: "none",
-                        fontSize: "1.3rem", cursor: "pointer", color: "#6B7280",
-                    }}>✕</button>
+                    <button onClick={onClose} className="modal-close-btn">✕</button>
                 </div>
 
-                <div style={{ padding: "1.5rem" }}>
+                <div className="modal-body">
                     {error && (
-                        <div style={{
-                            background: "#FFF1F1", border: "1px solid #FECACA",
-                            borderRadius: "6px", padding: "0.75rem",
-                            color: "#D92027", fontSize: "0.85rem", marginBottom: "1rem",
-                        }}>
+                        <div className="modal-error-alert">
                             ⚠️ {error}
                         </div>
                     )}
@@ -508,11 +436,8 @@ function AddAssetModal({ onClose, onSaved }) {
                         { label: "Набавна вредност (МКД)", name: "purchaseValue", type: "number", placeholder: "0.00" },
                         { label: "Добавувач", name: "supplier", type: "text", placeholder: "Назив на добавувач" },
                     ].map((f) => (
-                        <div key={f.name} style={{ marginBottom: "0.85rem" }}>
-                            <label style={{
-                                display: "block", fontSize: "0.82rem",
-                                fontWeight: "600", color: "#374151", marginBottom: "4px",
-                            }}>
+                        <div key={f.name} className="form-group">
+                            <label className="form-label">
                                 {f.label}
                             </label>
                             <input
@@ -521,25 +446,22 @@ function AddAssetModal({ onClose, onSaved }) {
                                 value={form[f.name]}
                                 onChange={handleChange}
                                 placeholder={f.placeholder}
-                                style={inputStyle}
+                                className="modal-form-input"
                                 autoComplete="one-time-code"
                             />
                         </div>
                     ))}
 
                     {/* Dropdown — Категорија */}
-                    <div style={{ marginBottom: "0.85rem" }}>
-                        <label style={{
-                            display: "block", fontSize: "0.82rem",
-                            fontWeight: "600", color: "#374151", marginBottom: "4px",
-                        }}>
+                    <div className="form-group">
+                        <label className="form-label">
                             Категорија *
                         </label>
                         <select
                             name="categoryId"
                             value={form.categoryId}
                             onChange={handleChange}
-                            style={inputStyle}
+                            className="modal-form-input"
                         >
                             <option value="">— Избери категорија —</option>
                             {categories.map((c) => (
@@ -549,18 +471,15 @@ function AddAssetModal({ onClose, onSaved }) {
                     </div>
 
                     {/* Dropdown — Локација */}
-                    <div style={{ marginBottom: "0.85rem" }}>
-                        <label style={{
-                            display: "block", fontSize: "0.82rem",
-                            fontWeight: "600", color: "#374151", marginBottom: "4px",
-                        }}>
+                    <div className="form-group">
+                        <label className="form-label">
                             Локација *
                         </label>
                         <select
                             name="locationId"
                             value={form.locationId}
                             onChange={handleChange}
-                            style={inputStyle}
+                            className="modal-form-input"
                         >
                             <option value="">— Избери локација —</option>
                             {locations.map((l) => (
@@ -572,18 +491,15 @@ function AddAssetModal({ onClose, onSaved }) {
                     </div>
 
                     {/* Dropdown — Вработен */}
-                    <div style={{ marginBottom: "1.25rem" }}>
-                        <label style={{
-                            display: "block", fontSize: "0.82rem",
-                            fontWeight: "600", color: "#374151", marginBottom: "4px",
-                        }}>
+                    <div className="form-group last">
+                        <label className="form-label">
                             Одговорно лице (опционално)
                         </label>
                         <select
                             name="employeeId"
                             value={form.employeeId}
                             onChange={handleChange}
-                            style={inputStyle}
+                            className="modal-form-input"
                         >
                             <option value="">— Магацин (без задолжување) —</option>
                             {employees.map((e) => (
@@ -595,22 +511,12 @@ function AddAssetModal({ onClose, onSaved }) {
                     </div>
 
                     {/* Копчиња */}
-                    <div style={{ display: "flex", gap: "0.75rem" }}>
+                    <div className="modal-actions">
                         <button
                             onClick={handleSubmit}
                             disabled={isSubmitting}
-                            style={{
-                                flex: 1,
-                                background: "var(--hover-bg, #FFFFFF)",
-                                color: "var(--hover-text, #dc2626)",
-                                border: "1px solid #dc2626",
-                                padding: "0.75rem",
-                                borderRadius: "8px",
-                                cursor: isSubmitting ? "not-allowed" : "pointer",
-                                fontWeight: "520",
-                                fontSize: "0.95rem",
-                                transition: "all 0.2s"
-                            }}
+                            className="modal-submit-btn"
+                            style={{ cursor: isSubmitting ? "not-allowed" : "pointer" }}
                             onMouseEnter={(e) => {
                                 if (!isSubmitting) {
                                     e.target.style.setProperty("--hover-bg", "#dc2626");
@@ -626,18 +532,7 @@ function AddAssetModal({ onClose, onSaved }) {
                         </button>
                         <button
                             onClick={onClose}
-                            style={{
-                                flex: 1,
-                                background: "var(--hover-bg, #FFFFFF)",
-                                color: "var(--hover-text, #dc2626)",
-                                border: "1px solid #dc2626",
-                                padding: "0.75rem",
-                                borderRadius: "8px",
-                                cursor: "pointer",
-                                fontWeight: "520",
-                                fontSize: "0.95rem",
-                                transition: "all 0.2s"
-                            }}
+                            className="modal-cancel-btn"
                             onMouseEnter={(e) => {
                                 e.target.style.setProperty("--hover-bg", "#dc2626");
                                 e.target.style.setProperty("--hover-text", "#FFFFFF");
