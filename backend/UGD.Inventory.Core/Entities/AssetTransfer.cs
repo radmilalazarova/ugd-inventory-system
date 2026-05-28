@@ -28,4 +28,16 @@ public class AssetTransfer
     // Nova lokacija
     public int? ToLocationId { get; set; }
     public Location? ToLocation { get; set; }
+    public enum TransferStatus
+    {
+        Pending,
+        Accepted,
+        Rejected
+    }
+
+    public TransferStatus Status { get; set; } = TransferStatus.Pending;
+
+    public DateTime? RespondedAt { get; set; }
+
+    public string? ResponseComment { get; set; }
 }

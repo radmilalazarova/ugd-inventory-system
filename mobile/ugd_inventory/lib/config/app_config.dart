@@ -7,9 +7,9 @@ class AppConfig {
   static const String clientId = 'c7e5997f-6f17-4626-93d5-8ac2d0ac0486';
 
   // 10.0.2.2 = localhost на твојот компјутер гледано од Android емулатор
-  static const String apiBaseUrl = 'http://10.0.2.2:5167/api';
+  static const String apiBaseUrl = 'http://192.168.0.20:5167/api';
 
   // true = користи mock податоци (без вистински API)
   // false = поврзи се со вистинскиот .NET backend
-  static const bool isMockAuth = true;
+  static const bool isMockAuth = false;
 }

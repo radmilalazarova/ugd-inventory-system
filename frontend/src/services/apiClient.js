@@ -12,15 +12,17 @@ export async function apiFetch(url, options = {}) {
         },
     });
 
-    if (!res.ok) {
-        // Proveri dali ima JSON vo error odgovorot
-        const contentType = res.headers.get("content-type");
-        if (contentType && contentType.includes("application/json")) {
-            const err = await res.json();
-            throw new Error(err.message || "API Error");
-        }
-        throw new Error(`API Error: ${res.status}`);
+  if (!res.ok) {
+    const contentType = res.headers.get("content-type");
+    if (contentType && contentType.includes("application/json")) {
+        const err = await res.json();
+        console.error('>>> API ERROR:', res.status, JSON.stringify(err));
+        throw new Error(err.message || "API Error");
     }
+    const text = await res.text();
+    console.error('>>> API ERROR TEXT:', res.status, text);
+    throw new Error(`API Error: ${res.status}`);
+}
 
     // Proveri dali ima JSON vo uspesniot odgovor
     const contentType = res.headers.get("content-type");

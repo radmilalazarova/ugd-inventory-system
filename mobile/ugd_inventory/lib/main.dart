@@ -1,28 +1,31 @@
 // lib/main.dart
-// Влезна точка на апликацијата.
-// AppRouter одлучува кој екран да го прикаже врз основа
-// на тоа дали корисникот е логиран или не.
+// Ажурирано: онбординг проверка при прво стартување
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'services/auth_service.dart';
+import 'services/notification_service.dart';
+import 'services/connectivity_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
-import 'package:firebase_core/firebase_core.dart';       
-import 'services/notification_service.dart';             
+import 'screens/onboarding_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Обиди се да иницијализираш Firebase
+  // Иницијализирај Firebase
   try {
     await Firebase.initializeApp();
     debugPrint('✅ Firebase иницијализиран успешно');
     await NotificationService().initialize();
     debugPrint('✅ NotificationService иницијализиран');
   } catch (e) {
-    // Прикажи ја грешката за да знаеме što се случува
     debugPrint('❌ Firebase грешка: $e');
   }
+
+  // Иницијализирај следење на конективност
+  await ConnectivityService().initialize();
 
   runApp(const UGDInventoryApp());
 }
@@ -34,29 +37,20 @@ class UGDInventoryApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'УГД Инвентар',
-
-      // Скриј го "DEBUG" банерот горе десно
       debugShowCheckedModeBanner: false,
-
-      // Тема на апликацијата — УГД сина боја
       theme: ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-    seedColor: const Color(0xFF1E40AF),
-    brightness: Brightness.light,
-    ),
-    useMaterial3: true,
-    fontFamily: 'Roboto',
-    ),
-
-      // AppRouter е почетниот екран
-      // Тој одлучува: Login или Home
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF1E40AF),
+          brightness: Brightness.light,
+        ),
+        useMaterial3: true,
+        fontFamily: 'Roboto',
+      ),
       home: const AppRouter(),
     );
   }
 }
 
-// AppRouter — проверува дали корисникот е логиран
-// и прикажува соодветен екран
 class AppRouter extends StatefulWidget {
   const AppRouter({super.key});
 
@@ -66,36 +60,35 @@ class AppRouter extends StatefulWidget {
 
 class _AppRouterState extends State<AppRouter> {
   final AuthService _authService = AuthService();
+  final _storage = const FlutterSecureStorage();
 
-  // Дали корисникот е логиран — почнува со false
   bool _isAuthenticated = false;
-
-  // Дали проверката е завршена — додека чекаме, прикажи loading
   bool _isLoading = true;
+  bool _showOnboarding = false;
 
   @override
   void initState() {
     super.initState();
-    _checkAuth(); // Провери при старт на апликацијата
+    _checkStartup();
   }
 
-  // Провери дали има зачуван корисник (tokenот е во SecureStorage)
-  Future<void> _checkAuth() async {
-    // isAuthenticated() чита од flutter_secure_storage
-    // Ако постои зачуван корисник → true, инаку → false
+  Future<void> _checkStartup() async {
+    // Провери дали онбордингот е веќе завршен
+    final onboardingDone = await _storage.read(key: 'onboarding_done');
     final authenticated = await _authService.isAuthenticated();
 
     if (mounted) {
       setState(() {
+        _showOnboarding = onboardingDone == null; // null = прво стартување
         _isAuthenticated = authenticated;
-        _isLoading = false; // Завршивме со проверката
+        _isLoading = false;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Додека проверуваме auth состојбата — прикажи loading екран
+    // Splash екран
     if (_isLoading) {
       return const Scaffold(
         backgroundColor: Color(0xFF1E40AF),
@@ -103,41 +96,31 @@ class _AppRouterState extends State<AppRouter> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Белa икона за splash екран
-              Icon(
-                Icons.inventory_2_outlined,
-                size: 72,
-                color: Colors.white,
-              ),
+              Icon(Icons.inventory_2_outlined, size: 72, color: Colors.white),
               SizedBox(height: 24),
-              // Бел loading spinner
-              CircularProgressIndicator(
-                color: Colors.white,
-                strokeWidth: 2,
-              ),
+              CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
             ],
           ),
         ),
       );
     }
 
-    // По завршување на проверката:
+    // Прво стартување → Онбординг
+    if (_showOnboarding) {
+      return OnboardingScreen(
+        onFinished: () => setState(() => _showOnboarding = false),
+      );
+    }
 
-    // Ако е логиран → прикажи HomeScreen
+    // Логиран → HomeScreen
     if (_isAuthenticated) {
       return HomeScreen(
-        // onLogout: кога HomeScreen го повика ова,
-        // setState го ажурира _isAuthenticated → false
-        // и AppRouter автоматски прикажува LoginScreen
         onLogout: () => setState(() => _isAuthenticated = false),
       );
     }
 
-    // Ако не е логиран → прикажи LoginScreen
+    // Не логиран → LoginScreen
     return LoginScreen(
-      // onLoginSuccess: кога LoginScreen го повика ова,
-      // setState го ажурира _isAuthenticated → true
-      // и AppRouter автоматски прикажува HomeScreen
       onLoginSuccess: () => setState(() => _isAuthenticated = true),
     );
   }

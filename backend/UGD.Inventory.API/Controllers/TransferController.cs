@@ -1,14 +1,14 @@
-// UGD.Inventory.API/Controllers/TransferController.cs
-// Endpoints za transfer na sredstva i audit log
+﻿// UGD.Inventory.API/Controllers/TransferController.cs
+// Endpoints за трансфер на средства и audit log
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using System.Text.Json;
 using UGD.Inventory.Core.DTOs;
 using UGD.Inventory.Core.Entities;
 using UGD.Inventory.Infrastructure.Data;
-using UGD.Inventory.API.Services;
 
 namespace UGD.Inventory.API.Controllers;
 
@@ -18,24 +18,33 @@ namespace UGD.Inventory.API.Controllers;
 public class TransferController : ControllerBase
 {
     private readonly AppDbContext _context;
-    private readonly IRoleService _roleService;
 
-    public TransferController(AppDbContext context, IRoleService roleService)
+    public TransferController(AppDbContext context)
     {
         _context = context;
-        _roleService = roleService;
     }
 
-    // GET /api/transfer/asset/{assetId} - Istorija na transferi za sredstvo
+    // Помошна функција — иста логика како AssetsController
+    private string GetUserRole()
+    {
+        return User.FindFirst(ClaimTypes.Role)?.Value ?? "Employee";
+    }
+
+    private bool IsAdminOrReferent()
+    {
+        var role = GetUserRole();
+        // Улогите мора да се совпаѓаат со UserRole enum-от
+        return role == "Administrator" || role == "Referent";
+    }
+
+    // GET /api/transfer/asset/{assetId} — историја на трансфери за средство
     [HttpGet("asset/{assetId}")]
     public async Task<IActionResult> GetTransferHistory(int assetId)
     {
-        // Proverka dali sredstvoto splosto postoi vo bazata
         var asset = await _context.Assets.FindAsync(assetId);
         if (asset == null)
-            return NotFound(new { message = $"Sredstvo so ID {assetId} ne postoi." });
+            return NotFound(new { message = $"Средство со ID {assetId} не постои." });
 
-        // Vlechenje na site transferi so vklucheni informacii za vraboteni i lokacii
         var transfers = await _context.AssetTransfers
             .Include(t => t.Asset)
             .Include(t => t.FromEmployee)
@@ -70,54 +79,56 @@ public class TransferController : ControllerBase
         return Ok(transfers);
     }
 
-    // POST /api/transfer - Napravi transfer na sredstvo
+    // POST /api/transfer — направи трансфер на средство
     [HttpPost]
     public async Task<IActionResult> Transfer([FromBody] CreateTransferDto dto)
     {
-        // Proverka na uloga - samo Admin i Staff smeat da vrshat transfer
-        var role = _roleService.GetUserRole(User);
-        if (role != "Inventory-Admin" && role != "Inventory-Staff")
+        if (!IsAdminOrReferent())
             return Forbid();
 
-        // Proverka na sredstvoto zaedno so negovata momentalna sostojba
+        // Вчитај ги тековните вредности ПРЕД да правиш промени
         var asset = await _context.Assets
             .Include(a => a.Employee)
             .Include(a => a.Location)
             .FirstOrDefaultAsync(a => a.Id == dto.AssetId);
 
         if (asset == null)
-            return NotFound(new { message = $"Sredstvo so ID {dto.AssetId} ne postoi." });
+            return NotFound(new { message = $"Средство со ID {dto.AssetId} не постои." });
 
-        // Validacija: Mora da se kaze kade ili kaj kogo odi sredstvoto
         if (dto.ToEmployeeId == null && dto.ToLocationId == null)
-            return BadRequest(new { message = "Mora da se specificira nov vraboten ili nova lokacija." });
+            return BadRequest(new { message = "Мора да се специфицира нов вработен или нова локација." });
 
-        // Prevzemanje na starite vrednosti za da se zachuvaat vo Audit Log-ot
-        var oldEmployee = asset.Employee != null
+        // ✅ ПОПРАВКА 1: Зачувај ги СТАРИТЕ вредности ПРЕД да го менуваш ентитетот
+        var oldEmployeeId = asset.EmployeeId;
+        var oldLocationId = asset.LocationId;
+        var oldEmployeeName = asset.Employee != null
             ? $"{asset.Employee.FirstName} {asset.Employee.LastName}"
-            : "Magacin";
-        var oldLocation = asset.Location != null
+            : "Магацин";
+        var oldLocationName = asset.Location != null
             ? $"{asset.Location.Building} - {asset.Location.Room}"
             : null;
 
-        // Kreiranje na zapis za istorijat na transferi
+        // Запис за историјат на трансфери
+        var performedBy = User.FindFirst("preferred_username")?.Value
+            ?? User.FindFirst(ClaimTypes.Email)?.Value
+            ?? User.FindFirst(ClaimTypes.Name)?.Value
+            ?? "Unknown";
+
         var transfer = new AssetTransfer
         {
             AssetId = dto.AssetId,
             TransferDate = DateTime.UtcNow,
-            PerformedBy = User.FindFirst("preferred_username")?.Value
-                ?? User.FindFirst("email")?.Value
-                ?? "Unknown",
+            PerformedBy = performedBy,
             Notes = dto.Notes,
-            FromEmployeeId = asset.EmployeeId,
-            FromLocationId = asset.LocationId,
+            FromEmployeeId = oldEmployeeId,   // ← старата вредност
+            FromLocationId = oldLocationId,    // ← старата вредност
             ToEmployeeId = dto.ToEmployeeId,
-            ToLocationId = dto.ToLocationId ?? asset.LocationId,
+            ToLocationId = dto.ToLocationId ?? oldLocationId,
         };
 
         _context.AssetTransfers.Add(transfer);
 
-        // A�uriranje na samoto sredstvo (Entity state update)
+        // Ажурирај го средството
         if (dto.ToEmployeeId != null)
             asset.EmployeeId = dto.ToEmployeeId;
 
@@ -126,18 +137,18 @@ public class TransferController : ControllerBase
 
         asset.UpdatedAt = DateTime.UtcNow;
 
-        // Kreiranje na Audit Log zapis so JSON format za starata i novata vrednost
+        // ✅ ПОПРАВКА 1: OldValue го користи зачуваниот snapshot, не asset.EmployeeId
         var auditLog = new AuditLog
         {
             AssetId = asset.Id,
             Action = "Transfer",
-            PerformedBy = transfer.PerformedBy,
+            PerformedBy = performedBy,
             IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
             OldValue = JsonSerializer.Serialize(new
             {
-                employeeId = asset.EmployeeId,
-                employee = oldEmployee,
-                location = oldLocation
+                employeeId = oldEmployeeId,
+                employee = oldEmployeeName,
+                location = oldLocationName
             }),
             NewValue = JsonSerializer.Serialize(new
             {
@@ -149,27 +160,23 @@ public class TransferController : ControllerBase
         };
 
         _context.AuditLogs.Add(auditLog);
-
-        // Zacuvuvanje na site promeni vo edna transakcija
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = "Transferot e uspesen." });
+        return Ok(new { message = "Трансферот е успешен." });
     }
 
-    // GET /api/transfer/audit/{assetId} - Audit trail za sredstvo
+    // GET /api/transfer/audit/{assetId} — audit trail за средство (само Admin)
     [HttpGet("audit/{assetId}")]
     public async Task<IActionResult> GetAuditLog(int assetId)
     {
-        // Samo Admin ima pravo da gleda detalen audit log (so IP adresi)
-        var role = _roleService.GetUserRole(User);
-        if (role != "Inventory-Admin")
+        // ✅ ПОПРАВКА 2: Улогата е "Administrator", не "Inventory-Admin"
+        if (GetUserRole() != "Administrator")
             return Forbid();
 
         var asset = await _context.Assets.FindAsync(assetId);
         if (asset == null)
-            return NotFound(new { message = $"Sredstvo so ID {assetId} ne postoi." });
+            return NotFound(new { message = $"Средство со ID {assetId} не постои." });
 
-        // Vlechenje na sistemskiot log za sredstvoto
         var logs = await _context.AuditLogs
             .Include(l => l.Asset)
             .Where(l => l.AssetId == assetId)

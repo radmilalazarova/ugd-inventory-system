@@ -8,47 +8,62 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../config/app_config.dart';
 import '../models/asset_model.dart';
 import 'dart:io';
+import 'package:flutter/foundation.dart'; // ← ДОДАЈ ОВА
 
 class ApiService {
   final _storage = const FlutterSecureStorage();
 
   // Земи го JWT токенот зачуван при логирање
   Future<Map<String, String>> _getHeaders() async {
-    final token = await _storage.read(key: 'auth_token');
-    return {
-      'Content-Type': 'application/json',
-      // Ако постои токен — додај Authorization header
-      if (token != null) 'Authorization': 'Bearer $token',
-    };
-  }
+  final token = await _storage.read(key: 'auth_token');
+  debugPrint('>>> TOKEN: ${token != null ? "постои" : "НЕМА ТОКЕН!"}');
+  return {
+    'Content-Type': 'application/json',
+    if (token != null) 'Authorization': 'Bearer $token',
+  };
+}
 
   // ── Assets ──────────────────────────────────────────────────
 
   // Земи го средството по QR код вредност
   // Се повикува веднаш по скенирање
-  Future<AssetModel?> getAssetByQrCode(String qrCode) async {
-    if (AppConfig.isMockAuth) {
-      // Врати лажно средство за тестирање
-      return _getMockAsset(qrCode);
-    }
-
-    try {
-      final headers = await _getHeaders();
-      final response = await http.get(
-        Uri.parse('${AppConfig.apiBaseUrl}/assets/qr/$qrCode'),
-        headers: headers,
-      );
-
-      if (response.statusCode == 200) {
-        // Декодирај го JSON одговорот
-        final json = jsonDecode(response.body);
-        return AssetModel.fromJson(json);
-      }
-      return null; // QR кодот не е пронајден
-    } catch (e) {
-      return null; // Нема интернет или друга грешка
-    }
+ Future<AssetModel?> getAssetByQrCode(String qrCode) async {
+  if (AppConfig.isMockAuth) {
+    return _getMockAsset(qrCode);
   }
+
+  try {
+    String cleanCode = qrCode;
+    if (qrCode.contains('/assets/')) {
+      cleanCode = qrCode.split('/assets/').last.trim();
+    }
+
+    debugPrint('>>> ОРИГИНАЛЕН QR: "$qrCode"');
+    debugPrint('>>> CLEAN CODE: "$cleanCode"');
+
+    final headers = await _getHeaders();
+    final url = '${AppConfig.apiBaseUrl}/assets/qr/$cleanCode';
+    debugPrint('>>> URL: "$url"');
+    debugPrint('>>> HEADERS: $headers');
+
+    final response = await http.get(
+      Uri.parse(url),
+      headers: headers,
+    );
+
+    debugPrint('>>> STATUS CODE: ${response.statusCode}');
+    debugPrint('>>> RESPONSE BODY: ${response.body}');
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+      return AssetModel.fromJson(json);
+    }
+    return null;
+  } catch (e) {
+    debugPrint('>>> ГРЕШКА: $e');
+    return null;
+  }
+}
 
   // ── Census ──────────────────────────────────────────────────
 

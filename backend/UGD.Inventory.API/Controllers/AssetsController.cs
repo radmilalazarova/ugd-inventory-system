@@ -114,6 +114,41 @@ public class AssetsController : ControllerBase
                 : null
         });
     }
+    [HttpGet("qr/{qrCode}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetByQr(string qrCode)
+    {
+        var asset = await _context.Assets
+            .Include(a => a.Category)
+            .Include(a => a.Location)
+            .Include(a => a.Employee)
+            .FirstOrDefaultAsync(a => a.QrCode == qrCode);
+
+        if (asset == null)
+            return NotFound(new { message = "Средството не постои." });
+
+        return Ok(new AssetDto
+        {
+            Id = asset.Id,
+            InventoryNumber = asset.InventoryNumber,
+            Name = asset.Name,
+            Description = asset.Description,
+            QrCode = asset.QrCode,
+            Status = asset.Status.ToString(),
+            PurchaseDate = asset.PurchaseDate,
+            PurchaseValue = asset.PurchaseValue,
+            Supplier = asset.Supplier,
+            DocumentPath = asset.DocumentPath,
+            CreatedAt = asset.CreatedAt,
+            CategoryName = asset.Category != null ? asset.Category.Name : "",
+            LocationName = asset.Location != null
+                ? $"{asset.Location.Building} - {asset.Location.Room}"
+                : "",
+            EmployeeName = asset.Employee != null
+                ? $"{asset.Employee.FirstName} {asset.Employee.LastName}"
+                : null
+        });
+    }
 
     // GET /api/assets/{id}/qrcode
     [HttpGet("{id}/qrcode")]

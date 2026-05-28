@@ -27,12 +27,22 @@ dependencies:
 
   # Патеки до датотеки
   path_provider: ^2.1.0
+  path: ^1.9.0
 
   # Икони
   cupertino_icons: ^1.0.6
 
-  firebase_core: ^2.27.0        # Основен Firebase пакет — задолжителен
-  firebase_messaging: ^14.7.19  # Push нотификации
+  # Firebase
+  firebase_core: ^2.27.0
+  firebase_messaging: ^14.7.19
+
+  # ── НОВИ ПАКЕТИ ───────────────────────────────────────────────
+
+  # Следење на интернет конективност (WiFi / Mobile / None)
+  connectivity_plus: ^6.0.3
+
+  # Камера за фотографии при попис (Damaged/Missing доказ)
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:

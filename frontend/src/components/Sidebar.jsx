@@ -1,12 +1,15 @@
 ﻿// src/components/Sidebar.jsx
 import { NavLink } from "react-router-dom";
 import { FiHome, FiPackage, FiMapPin, FiGrid, FiUsers, FiClipboard, FiBarChart2 } from "react-icons/fi";
+import { FiRepeat } from "react-icons/fi";
 import "../styles/sidebar.css";
 
 const allNavItems = [
   { path: "/", label: "Почетна", icon: <FiHome />,
     roles: ["Inventory-Admin","Inventory-Staff","Inventory-Commission","Inventory-Employee","Inventory-Manager"] },
   { path: "/assets", label: "Средства", icon: <FiPackage />,
+    roles: ["Inventory-Admin", "Inventory-Staff"] },
+  { path: "/transfers", label: "Трансфери", icon: <FiRepeat />,
     roles: ["Inventory-Admin", "Inventory-Staff"] },
   { path: "/locations", label: "Локации", icon: <FiMapPin />,
     roles: ["Inventory-Admin", "Inventory-Staff"] },

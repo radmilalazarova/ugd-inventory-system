@@ -1,6 +1,4 @@
 ﻿// UGD.Inventory.API/Services/ReportService.cs
-// Servis za generiranje na PDF i Excel izvestai
-
 using ClosedXML.Excel;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -17,20 +15,88 @@ public interface IReportService
     Task<byte[]> GenerateAssetsExcelAsync();
     Task<byte[]> GenerateCensusPdfAsync(int censusId);
     Task<byte[]> GenerateCensusExcelAsync(int censusId);
+    // Нови методи
+    Task<byte[]> GenerateWarehousePdfAsync();
+    Task<byte[]> GenerateWarehouseExcelAsync();
+    Task<byte[]> GenerateWriteOffPdfAsync();
+    Task<byte[]> GenerateWriteOffExcelAsync();
 }
 
 public class ReportService : IReportService
 {
     private readonly AppDbContext _context;
 
+    private const string COLOR_HEADER = "#1e3a5f";
+    private const string COLOR_ROW_ALT = "#f8fafc";
+    private const string COLOR_WHITE = "#ffffff";
+
     public ReportService(AppDbContext context)
     {
         _context = context;
-        // QuestPDF licenca za Community (besplatna)
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    // ─── PDF - Lista na sredstva ─────────────────────────────────
+    // ─── Помошна функција за PDF header ────────────────────────
+    private void BuildPdfHeader(PageDescriptor page, string title, string subtitle = "")
+    {
+        page.Header().Column(col =>
+        {
+            col.Item().Text("Универзитет Гоце Делчев — Штип")
+                .FontSize(13).Bold().AlignCenter();
+            col.Item().Text(title)
+                .FontSize(11).AlignCenter();
+            if (!string.IsNullOrEmpty(subtitle))
+                col.Item().Text(subtitle).FontSize(9).AlignCenter();
+            col.Item().Text($"Датум: {DateTime.Now:dd.MM.yyyy}")
+                .FontSize(9).AlignCenter();
+            col.Item().PaddingVertical(5).LineHorizontal(1);
+        });
+    }
+
+    private void BuildPdfFooter(PageDescriptor page)
+    {
+        page.Footer().AlignCenter().Text(x =>
+        {
+            x.Span("Страна ");
+            x.CurrentPageNumber();
+            x.Span(" од ");
+            x.TotalPages();
+        });
+    }
+
+    // ─── Помошна функција за Excel header ──────────────────────
+    private void BuildExcelTitle(IXLWorksheet ws, string title, int cols)
+    {
+        ws.Cell(1, 1).Value = "Универзитет Гоце Делчев — Штип";
+        ws.Range(1, 1, 1, cols).Merge().Style
+            .Font.SetBold(true).Font.SetFontSize(13)
+            .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+
+        ws.Cell(2, 1).Value = title;
+        ws.Range(2, 1, 2, cols).Merge().Style
+            .Font.SetFontSize(11)
+            .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+
+        ws.Cell(3, 1).Value = $"Датум: {DateTime.Now:dd.MM.yyyy}";
+        ws.Range(3, 1, 3, cols).Merge().Style
+            .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+    }
+
+    private void BuildExcelHeader(IXLWorksheet ws, string[] headers, int row)
+    {
+        for (int i = 0; i < headers.Length; i++)
+        {
+            var cell = ws.Cell(row, i + 1);
+            cell.Value = headers[i];
+            cell.Style
+                .Font.SetBold(true)
+                .Font.SetFontColor(XLColor.White)
+                .Fill.SetBackgroundColor(XLColor.FromHtml(COLOR_HEADER))
+                .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+        }
+    }
+
+    // ─── PDF — Листа на средства ────────────────────────────────
     public async Task<byte[]> GenerateAssetsPdfAsync()
     {
         var assets = await _context.Assets
@@ -48,44 +114,31 @@ public class ReportService : IReportService
                 page.Margin(1, Unit.Centimetre);
                 page.DefaultTextStyle(x => x.FontSize(9));
 
-                page.Header().Column(col =>
-                {
-                    col.Item().Text("Univerzitet Goce Delcev - Stip")
-                        .FontSize(14).Bold().AlignCenter();
-                    col.Item().Text("Inventarna Lista na Sredstva")
-                        .FontSize(11).AlignCenter();
-                    col.Item().Text($"Datum: {DateTime.Now:dd.MM.yyyy}")
-                        .FontSize(9).AlignCenter();
-                    col.Item().PaddingVertical(5).LineHorizontal(1);
-                });
+                BuildPdfHeader(page, "Инвентарна Листа на Средства");
 
                 page.Content().Table(table =>
                 {
                     table.ColumnsDefinition(columns =>
                     {
-                        columns.RelativeColumn(2); // Inv. Broj
-                        columns.RelativeColumn(3); // Ime
-                        columns.RelativeColumn(2); // Kategorija
-                        columns.RelativeColumn(2); // Lokacija
-                        columns.RelativeColumn(2); // Vraboten
-                        columns.RelativeColumn(1); // Status
+                        columns.RelativeColumn(2);
+                        columns.RelativeColumn(3);
+                        columns.RelativeColumn(2);
+                        columns.RelativeColumn(2);
+                        columns.RelativeColumn(2);
+                        columns.RelativeColumn(1);
                     });
 
-                    // Header
                     table.Header(header =>
                     {
-                        foreach (var title in new[] { "Inv. Broj", "Ime", "Kategorija", "Lokacija", "Vraboten", "Status" })
-                        {
-                            header.Cell().Background("#1e3a5f").Padding(5)
-                                .Text(title).FontColor("#ffffff").Bold();
-                        }
+                        foreach (var title in new[] { "Инв. Број", "Име", "Категорија", "Локација", "Вработен", "Статус" })
+                            header.Cell().Background(COLOR_HEADER).Padding(5)
+                                .Text(title).FontColor(COLOR_WHITE).Bold();
                     });
 
-                    // Podatoci
                     var isEven = false;
                     foreach (var asset in assets)
                     {
-                        var bg = isEven ? "#f8fafc" : "#ffffff";
+                        var bg = isEven ? COLOR_ROW_ALT : COLOR_WHITE;
                         isEven = !isEven;
 
                         table.Cell().Background(bg).Padding(5).Text(asset.InventoryNumber);
@@ -93,26 +146,19 @@ public class ReportService : IReportService
                         table.Cell().Background(bg).Padding(5).Text(asset.Category?.Name ?? "-");
                         table.Cell().Background(bg).Padding(5).Text($"{asset.Location?.Building} - {asset.Location?.Room}");
                         table.Cell().Background(bg).Padding(5).Text(
-                            asset.Employee != null ? $"{asset.Employee.FirstName} {asset.Employee.LastName}" : "Magacin");
+                            asset.Employee != null ? $"{asset.Employee.FirstName} {asset.Employee.LastName}" : "Магацин");
                         table.Cell().Background(bg).Padding(5).Text(asset.Status.ToString());
                     }
                 });
 
-                page.Footer().AlignCenter()
-                    .Text(x =>
-                    {
-                        x.Span("Strana ");
-                        x.CurrentPageNumber();
-                        x.Span(" od ");
-                        x.TotalPages();
-                    });
+                BuildPdfFooter(page);
             });
         });
 
         return document.GeneratePdf();
     }
 
-    // ─── Excel - Lista na sredstva ───────────────────────────────
+    // ─── Excel — Листа на средства ──────────────────────────────
     public async Task<byte[]> GenerateAssetsExcelAsync()
     {
         var assets = await _context.Assets
@@ -123,38 +169,11 @@ public class ReportService : IReportService
             .ToListAsync();
 
         using var workbook = new XLWorkbook();
-        var ws = workbook.Worksheets.Add("Sredstva");
+        var ws = workbook.Worksheets.Add("Средства");
 
-        // Naslov
-        ws.Cell(1, 1).Value = "Univerzitet Goce Delcev - Stip";
-        ws.Range(1, 1, 1, 7).Merge().Style
-            .Font.SetBold(true)
-            .Font.SetFontSize(14)
-            .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+        BuildExcelTitle(ws, "Инвентарна Листа на Средства", 7);
+        BuildExcelHeader(ws, new[] { "Инв. Број", "Ime", "Опис", "Категорија", "Локација", "Вработен", "Статус" }, 5);
 
-        ws.Cell(2, 1).Value = "Inventarna Lista na Sredstva";
-        ws.Range(2, 1, 2, 7).Merge().Style
-            .Font.SetFontSize(11)
-            .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
-
-        ws.Cell(3, 1).Value = $"Datum: {DateTime.Now:dd.MM.yyyy}";
-        ws.Range(3, 1, 3, 7).Merge().Style
-            .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
-
-        // Header
-        var headers = new[] { "Inv. Broj", "Ime", "Opis", "Kategorija", "Lokacija", "Vraboten", "Status" };
-        for (int i = 0; i < headers.Length; i++)
-        {
-            var cell = ws.Cell(5, i + 1);
-            cell.Value = headers[i];
-            cell.Style
-                .Font.SetBold(true)
-                .Font.SetFontColor(XLColor.White)
-                .Fill.SetBackgroundColor(XLColor.FromHtml("#1e3a5f"))
-                .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
-        }
-
-        // Podatoci
         int row = 6;
         foreach (var asset in assets)
         {
@@ -165,17 +184,15 @@ public class ReportService : IReportService
             ws.Cell(row, 5).Value = $"{asset.Location?.Building} - {asset.Location?.Room}";
             ws.Cell(row, 6).Value = asset.Employee != null
                 ? $"{asset.Employee.FirstName} {asset.Employee.LastName}"
-                : "Magacin";
+                : "Магацин";
             ws.Cell(row, 7).Value = asset.Status.ToString();
 
-            // Naizmеnicni boi
             if (row % 2 == 0)
-                ws.Range(row, 1, row, 7).Style.Fill.SetBackgroundColor(XLColor.FromHtml("#f8fafc"));
+                ws.Range(row, 1, row, 7).Style.Fill.SetBackgroundColor(XLColor.FromHtml(COLOR_ROW_ALT));
 
             row++;
         }
 
-        // Avtomatska shirina na kolonite
         ws.Columns().AdjustToContents();
 
         using var stream = new MemoryStream();
@@ -183,7 +200,7 @@ public class ReportService : IReportService
         return stream.ToArray();
     }
 
-    // ─── PDF - Izvestaj za popis ─────────────────────────────────
+    // ─── PDF — Извештај за попис ────────────────────────────────
     public async Task<byte[]> GenerateCensusPdfAsync(int censusId)
     {
         var census = await _context.Censuses
@@ -193,9 +210,27 @@ public class ReportService : IReportService
                 .ThenInclude(i => i.ScannedBy)
             .FirstOrDefaultAsync(c => c.Id == censusId);
 
-        if (census == null) throw new Exception($"Popis so ID {censusId} ne postoi.");
+        if (census == null)
+            throw new Exception($"Попис со ID {censusId} не постои.");
 
-        var totalAssets = await _context.Assets.CountAsync();
+        // ✅ ПОПРАВКА: Броиме само средства кои требало да бидат во овој попис,
+        //    не сите средства во системот
+        var expectedAssets = await _context.Assets
+            .Where(a => a.Status != AssetStatus.WriteOff)
+            .CountAsync();
+
+        var scannedCount = census.Items.Count;
+        var damagedCount = census.Items.Count(i => i.Status == CensusItemStatus.Damaged);
+        var missingCount = expectedAssets - scannedCount;
+
+        // Средства кои НЕ се скенирани
+        var scannedAssetIds = census.Items.Select(i => i.AssetId).ToHashSet();
+        var missingAssets = await _context.Assets
+            .Include(a => a.Location)
+            .Include(a => a.Employee)
+            .Where(a => a.Status != AssetStatus.WriteOff && !scannedAssetIds.Contains(a.Id))
+            .OrderBy(a => a.InventoryNumber)
+            .ToListAsync();
 
         var document = Document.Create(container =>
         {
@@ -205,28 +240,21 @@ public class ReportService : IReportService
                 page.Margin(1, Unit.Centimetre);
                 page.DefaultTextStyle(x => x.FontSize(9));
 
-                page.Header().Column(col =>
-                {
-                    col.Item().Text("Univerzitet Goce Delcev - Stip")
-                        .FontSize(14).Bold().AlignCenter();
-                    col.Item().Text($"Izvestaj za Popis {census.Year}")
-                        .FontSize(11).AlignCenter();
-                    col.Item().Text($"Status: {census.Status} | Datum: {DateTime.Now:dd.MM.yyyy}")
-                        .FontSize(9).AlignCenter();
-                    col.Item().PaddingVertical(5).LineHorizontal(1);
-                });
+                BuildPdfHeader(page,
+                    $"Извештај за Попис {census.Year}",
+                    $"Статус: {census.Status}");
 
                 page.Content().Column(col =>
                 {
-                    // Statistiki
+                    // Статистики
                     col.Item().PaddingVertical(10).Row(row =>
                     {
                         foreach (var (label, value, color) in new[]
                         {
-                            ("Vkupno", totalAssets.ToString(), "#1e40af"),
-                            ("Skenirani", census.Items.Count.ToString(), "#166534"),
-                            ("Nedostasuvaat", (totalAssets - census.Items.Count).ToString(), "#991b1b"),
-                            ("Osteteni", census.Items.Count(i => i.Status == CensusItemStatus.Damaged).ToString(), "#854d0e"),
+                            ("Вкупно (активни)", expectedAssets.ToString(), "#1e40af"),
+                            ("Скенирани", scannedCount.ToString(), "#166534"),
+                            ("Недостасуваат", missingCount < 0 ? "0" : missingCount.ToString(), "#991b1b"),
+                            ("Оштетени", damagedCount.ToString(), "#854d0e"),
                         })
                         {
                             row.RelativeItem().Border(1).BorderColor("#e2e8f0")
@@ -240,8 +268,8 @@ public class ReportService : IReportService
                         }
                     });
 
-                    // Tabela so skenirani sredstva
-                    col.Item().PaddingTop(10).Text("Skenirani Sredstva")
+                    // Табела: Скенирани средства
+                    col.Item().PaddingTop(10).Text("Скенирани Средства")
                         .FontSize(11).Bold();
 
                     col.Item().Table(table =>
@@ -256,17 +284,15 @@ public class ReportService : IReportService
 
                         table.Header(header =>
                         {
-                            foreach (var title in new[] { "Inv. Broj", "Ime", "Status", "Skeniral" })
-                            {
-                                header.Cell().Background("#1e3a5f").Padding(5)
-                                    .Text(title).FontColor("#ffffff").Bold();
-                            }
+                            foreach (var title in new[] { "Инв. Број", "Ime", "Статус", "Скенирал" })
+                                header.Cell().Background(COLOR_HEADER).Padding(5)
+                                    .Text(title).FontColor(COLOR_WHITE).Bold();
                         });
 
                         var isEven = false;
                         foreach (var item in census.Items)
                         {
-                            var bg = isEven ? "#f8fafc" : "#ffffff";
+                            var bg = isEven ? COLOR_ROW_ALT : COLOR_WHITE;
                             isEven = !isEven;
 
                             table.Cell().Background(bg).Padding(5).Text(item.Asset?.InventoryNumber ?? "-");
@@ -278,23 +304,57 @@ public class ReportService : IReportService
                                     : "-");
                         }
                     });
+
+                    // Табела: Недостасувачки средства
+                    if (missingAssets.Any())
+                    {
+                        col.Item().PaddingTop(15).Text("Недостасувачки Средства (не скенирани)")
+                            .FontSize(11).Bold().FontColor("#991b1b");
+
+                        col.Item().Table(table =>
+                        {
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                            });
+
+                            table.Header(header =>
+                            {
+                                foreach (var title in new[] { "Инв. Број", "Ime", "Локација", "Одговорен" })
+                                    header.Cell().Background("#991b1b").Padding(5)
+                                        .Text(title).FontColor(COLOR_WHITE).Bold();
+                            });
+
+                            var isEven = false;
+                            foreach (var asset in missingAssets)
+                            {
+                                var bg = isEven ? "#fff1f1" : COLOR_WHITE;
+                                isEven = !isEven;
+
+                                table.Cell().Background(bg).Padding(5).Text(asset.InventoryNumber);
+                                table.Cell().Background(bg).Padding(5).Text(asset.Name);
+                                table.Cell().Background(bg).Padding(5).Text(
+                                    $"{asset.Location?.Building} - {asset.Location?.Room}");
+                                table.Cell().Background(bg).Padding(5).Text(
+                                    asset.Employee != null
+                                        ? $"{asset.Employee.FirstName} {asset.Employee.LastName}"
+                                        : "Магацин");
+                            }
+                        });
+                    }
                 });
 
-                page.Footer().AlignCenter()
-                    .Text(x =>
-                    {
-                        x.Span("Strana ");
-                        x.CurrentPageNumber();
-                        x.Span(" od ");
-                        x.TotalPages();
-                    });
+                BuildPdfFooter(page);
             });
         });
 
         return document.GeneratePdf();
     }
 
-    // ─── Excel - Izvestaj za popis ───────────────────────────────
+    // ─── Excel — Извештај за попис ──────────────────────────────
     public async Task<byte[]> GenerateCensusExcelAsync(int censusId)
     {
         var census = await _context.Censuses
@@ -304,43 +364,275 @@ public class ReportService : IReportService
                 .ThenInclude(i => i.ScannedBy)
             .FirstOrDefaultAsync(c => c.Id == censusId);
 
-        if (census == null) throw new Exception($"Popis so ID {censusId} ne postoi.");
+        if (census == null)
+            throw new Exception($"Попис со ID {censusId} не постои.");
+
+        var scannedAssetIds = census.Items.Select(i => i.AssetId).ToHashSet();
+        var missingAssets = await _context.Assets
+            .Include(a => a.Location)
+            .Include(a => a.Employee)
+            .Where(a => a.Status != AssetStatus.WriteOff && !scannedAssetIds.Contains(a.Id))
+            .OrderBy(a => a.InventoryNumber)
+            .ToListAsync();
 
         using var workbook = new XLWorkbook();
-        var ws = workbook.Worksheets.Add($"Popis {census.Year}");
 
-        // Naslov
-        ws.Cell(1, 1).Value = $"Popis {census.Year} - {census.Status}";
-        ws.Range(1, 1, 1, 4).Merge().Style
-            .Font.SetBold(true).Font.SetFontSize(14)
-            .Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+        // Лист 1: Скенирани средства
+        var ws1 = workbook.Worksheets.Add("Скенирани");
+        BuildExcelTitle(ws1, $"Попис {census.Year} — Скенирани средства", 4);
+        BuildExcelHeader(ws1, new[] { "Инв. Број", "Ime", "Статус", "Скенирал" }, 5);
 
-        // Header
-        var headers = new[] { "Inv. Broj", "Ime", "Status", "Skeniral" };
-        for (int i = 0; i < headers.Length; i++)
-        {
-            var cell = ws.Cell(3, i + 1);
-            cell.Value = headers[i];
-            cell.Style
-                .Font.SetBold(true)
-                .Font.SetFontColor(XLColor.White)
-                .Fill.SetBackgroundColor(XLColor.FromHtml("#1e3a5f"));
-        }
-
-        // Podatoci
-        int row = 4;
+        int row = 6;
         foreach (var item in census.Items)
         {
-            ws.Cell(row, 1).Value = item.Asset?.InventoryNumber ?? "-";
-            ws.Cell(row, 2).Value = item.Asset?.Name ?? "-";
-            ws.Cell(row, 3).Value = item.Status.ToString();
-            ws.Cell(row, 4).Value = item.ScannedBy != null
+            ws1.Cell(row, 1).Value = item.Asset?.InventoryNumber ?? "-";
+            ws1.Cell(row, 2).Value = item.Asset?.Name ?? "-";
+            ws1.Cell(row, 3).Value = item.Status.ToString();
+            ws1.Cell(row, 4).Value = item.ScannedBy != null
                 ? $"{item.ScannedBy.FirstName} {item.ScannedBy.LastName}"
                 : "-";
 
             if (row % 2 == 0)
-                ws.Range(row, 1, row, 4).Style.Fill.SetBackgroundColor(XLColor.FromHtml("#f8fafc"));
+                ws1.Range(row, 1, row, 4).Style.Fill.SetBackgroundColor(XLColor.FromHtml(COLOR_ROW_ALT));
+            row++;
+        }
+        ws1.Columns().AdjustToContents();
 
+        // Лист 2: Недостасувачки средства
+        var ws2 = workbook.Worksheets.Add("Недостасуваат");
+        BuildExcelTitle(ws2, $"Попис {census.Year} — Недостасувачки средства", 4);
+        BuildExcelHeader(ws2, new[] { "Инв. Број", "Ime", "Локација", "Одговорен" }, 5);
+
+        row = 6;
+        foreach (var asset in missingAssets)
+        {
+            ws2.Cell(row, 1).Value = asset.InventoryNumber;
+            ws2.Cell(row, 2).Value = asset.Name;
+            ws2.Cell(row, 3).Value = $"{asset.Location?.Building} - {asset.Location?.Room}";
+            ws2.Cell(row, 4).Value = asset.Employee != null
+                ? $"{asset.Employee.FirstName} {asset.Employee.LastName}"
+                : "Магацин";
+
+            ws2.Range(row, 1, row, 4).Style.Fill.SetBackgroundColor(
+                row % 2 == 0 ? XLColor.FromHtml("#fff1f1") : XLColor.White);
+            row++;
+        }
+        ws2.Columns().AdjustToContents();
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
+    }
+
+    // ─── PDF — Средства во магацин (без одговорно лице) ─────────
+    public async Task<byte[]> GenerateWarehousePdfAsync()
+    {
+        var assets = await _context.Assets
+            .Include(a => a.Category)
+            .Include(a => a.Location)
+            .Where(a => a.EmployeeId == null && a.Status != AssetStatus.WriteOff)
+            .OrderBy(a => a.InventoryNumber)
+            .ToListAsync();
+
+        var document = Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4.Landscape());
+                page.Margin(1, Unit.Centimetre);
+                page.DefaultTextStyle(x => x.FontSize(9));
+
+                BuildPdfHeader(page, "Средства во Магацин (без задолжено лице)");
+
+                page.Content().Column(col =>
+                {
+                    col.Item().PaddingBottom(8).Text($"Вкупно незадолжени: {assets.Count}")
+                        .Bold().FontSize(10);
+
+                    col.Item().Table(table =>
+                    {
+                        table.ColumnsDefinition(columns =>
+                        {
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(3);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(1);
+                        });
+
+                        table.Header(header =>
+                        {
+                            foreach (var title in new[] { "Инв. Број", "Ime", "Категорија", "Локација", "Статус" })
+                                header.Cell().Background(COLOR_HEADER).Padding(5)
+                                    .Text(title).FontColor(COLOR_WHITE).Bold();
+                        });
+
+                        var isEven = false;
+                        foreach (var asset in assets)
+                        {
+                            var bg = isEven ? COLOR_ROW_ALT : COLOR_WHITE;
+                            isEven = !isEven;
+
+                            table.Cell().Background(bg).Padding(5).Text(asset.InventoryNumber);
+                            table.Cell().Background(bg).Padding(5).Text(asset.Name);
+                            table.Cell().Background(bg).Padding(5).Text(asset.Category?.Name ?? "-");
+                            table.Cell().Background(bg).Padding(5).Text(
+                                $"{asset.Location?.Building} - {asset.Location?.Room}");
+                            table.Cell().Background(bg).Padding(5).Text(asset.Status.ToString());
+                        }
+                    });
+                });
+
+                BuildPdfFooter(page);
+            });
+        });
+
+        return document.GeneratePdf();
+    }
+
+    // ─── Excel — Средства во магацин ────────────────────────────
+    public async Task<byte[]> GenerateWarehouseExcelAsync()
+    {
+        var assets = await _context.Assets
+            .Include(a => a.Category)
+            .Include(a => a.Location)
+            .Where(a => a.EmployeeId == null && a.Status != AssetStatus.WriteOff)
+            .OrderBy(a => a.InventoryNumber)
+            .ToListAsync();
+
+        using var workbook = new XLWorkbook();
+        var ws = workbook.Worksheets.Add("Магацин");
+
+        BuildExcelTitle(ws, "Средства во Магацин (без задолжено лице)", 5);
+        ws.Cell(4, 1).Value = $"Вкупно незадолжени: {assets.Count}";
+        ws.Range(4, 1, 4, 5).Merge().Style.Font.SetBold(true);
+
+        BuildExcelHeader(ws, new[] { "Инв. Број", "Ime", "Категорија", "Локација", "Статус" }, 6);
+
+        int row = 7;
+        foreach (var asset in assets)
+        {
+            ws.Cell(row, 1).Value = asset.InventoryNumber;
+            ws.Cell(row, 2).Value = asset.Name;
+            ws.Cell(row, 3).Value = asset.Category?.Name ?? "-";
+            ws.Cell(row, 4).Value = $"{asset.Location?.Building} - {asset.Location?.Room}";
+            ws.Cell(row, 5).Value = asset.Status.ToString();
+
+            if (row % 2 == 0)
+                ws.Range(row, 1, row, 5).Style.Fill.SetBackgroundColor(XLColor.FromHtml(COLOR_ROW_ALT));
+            row++;
+        }
+
+        ws.Columns().AdjustToContents();
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
+    }
+
+    // ─── PDF — Отпишани средства ─────────────────────────────────
+    public async Task<byte[]> GenerateWriteOffPdfAsync()
+    {
+        var assets = await _context.Assets
+            .Include(a => a.Category)
+            .Include(a => a.Location)
+            .Include(a => a.Employee)
+            .Where(a => a.Status == AssetStatus.WriteOff)
+            .OrderBy(a => a.InventoryNumber)
+            .ToListAsync();
+
+        var document = Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4.Landscape());
+                page.Margin(1, Unit.Centimetre);
+                page.DefaultTextStyle(x => x.FontSize(9));
+
+                BuildPdfHeader(page, "Листа на Отпишани Средства");
+
+                page.Content().Column(col =>
+                {
+                    col.Item().PaddingBottom(8).Text($"Вкупно отпишани: {assets.Count}")
+                        .Bold().FontSize(10);
+
+                    col.Item().Table(table =>
+                    {
+                        table.ColumnsDefinition(columns =>
+                        {
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(3);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
+                        });
+
+                        table.Header(header =>
+                        {
+                            foreach (var title in new[] { "Инв. Број", "Ime", "Категорија", "Локација", "Последен одговорен" })
+                                header.Cell().Background("#7f1d1d").Padding(5)
+                                    .Text(title).FontColor(COLOR_WHITE).Bold();
+                        });
+
+                        var isEven = false;
+                        foreach (var asset in assets)
+                        {
+                            var bg = isEven ? "#fff1f1" : COLOR_WHITE;
+                            isEven = !isEven;
+
+                            table.Cell().Background(bg).Padding(5).Text(asset.InventoryNumber);
+                            table.Cell().Background(bg).Padding(5).Text(asset.Name);
+                            table.Cell().Background(bg).Padding(5).Text(asset.Category?.Name ?? "-");
+                            table.Cell().Background(bg).Padding(5).Text(
+                                $"{asset.Location?.Building} - {asset.Location?.Room}");
+                            table.Cell().Background(bg).Padding(5).Text(
+                                asset.Employee != null
+                                    ? $"{asset.Employee.FirstName} {asset.Employee.LastName}"
+                                    : "-");
+                        }
+                    });
+                });
+
+                BuildPdfFooter(page);
+            });
+        });
+
+        return document.GeneratePdf();
+    }
+
+    // ─── Excel — Отпишани средства ───────────────────────────────
+    public async Task<byte[]> GenerateWriteOffExcelAsync()
+    {
+        var assets = await _context.Assets
+            .Include(a => a.Category)
+            .Include(a => a.Location)
+            .Include(a => a.Employee)
+            .Where(a => a.Status == AssetStatus.WriteOff)
+            .OrderBy(a => a.InventoryNumber)
+            .ToListAsync();
+
+        using var workbook = new XLWorkbook();
+        var ws = workbook.Worksheets.Add("Отпис");
+
+        BuildExcelTitle(ws, "Листа на Отпишани Средства", 5);
+        ws.Cell(4, 1).Value = $"Вкупно отпишани: {assets.Count}";
+        ws.Range(4, 1, 4, 5).Merge().Style.Font.SetBold(true);
+
+        BuildExcelHeader(ws, new[] { "Инв. Број", "Ime", "Категорија", "Локација", "Последен одговорен" }, 6);
+
+        int row = 7;
+        foreach (var asset in assets)
+        {
+            ws.Cell(row, 1).Value = asset.InventoryNumber;
+            ws.Cell(row, 2).Value = asset.Name;
+            ws.Cell(row, 3).Value = asset.Category?.Name ?? "-";
+            ws.Cell(row, 4).Value = $"{asset.Location?.Building} - {asset.Location?.Room}";
+            ws.Cell(row, 5).Value = asset.Employee != null
+                ? $"{asset.Employee.FirstName} {asset.Employee.LastName}"
+                : "-";
+
+            ws.Range(row, 1, row, 5).Style.Fill.SetBackgroundColor(
+                row % 2 == 0 ? XLColor.FromHtml("#fff1f1") : XLColor.White);
             row++;
         }
 

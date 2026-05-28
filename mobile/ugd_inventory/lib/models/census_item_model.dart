@@ -1,16 +1,16 @@
 // lib/models/census_item_model.dart
-// Претставува еден скениран запис при попис
-// Се зачувува локално (SQLite) кога нема интернет
+// Ажурирано: photoPath поле за фотографија при попис
 
 class CensusItemModel {
-  final int? id;              // null додека не е синхронизиран
-  final int censusId;         // Кој попис е
-  final int assetId;          // Кое средство е скенирано
-  final String assetName;     // За приказ без дополнителен API повик
-  final String status;        // "Found", "Missing", "Damaged"
-  final String? notes;        // Опционален коментар
+  final int? id;
+  final int censusId;
+  final int assetId;
+  final String assetName;
+  final String status;
+  final String? notes;
+  final String? photoPath; // Локална патека до фотографијата
   final DateTime scannedAt;
-  final bool isSynced;        // Дали е испратено на сервер
+  final bool isSynced;
 
   CensusItemModel({
     this.id,
@@ -19,35 +19,35 @@ class CensusItemModel {
     required this.assetName,
     required this.status,
     this.notes,
+    this.photoPath,
     required this.scannedAt,
-    this.isSynced = false,    // Нов запис = уште не е синхронизиран
+    required this.isSynced,
   });
 
   // За зачувување во SQLite
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'censusId': censusId,
-      'assetId': assetId,
-      'assetName': assetName,
-      'status': status,
-      'notes': notes,
-      'scannedAt': scannedAt.toIso8601String(),
-      'isSynced': isSynced ? 1 : 0, // SQLite нема bool, користи 0/1
-    };
-  }
+  Map<String, dynamic> toMap() => {
+        if (id != null) 'id': id,
+        'censusId': censusId,
+        'assetId': assetId,
+        'assetName': assetName,
+        'status': status,
+        'notes': notes,
+        'photoPath': photoPath,
+        'scannedAt': scannedAt.toIso8601String(),
+        'isSynced': isSynced ? 1 : 0,
+      };
 
-  // Читање од SQLite
-  factory CensusItemModel.fromMap(Map<String, dynamic> map) {
-    return CensusItemModel(
-      id: map['id'],
-      censusId: map['censusId'],
-      assetId: map['assetId'],
-      assetName: map['assetName'],
-      status: map['status'],
-      notes: map['notes'],
-      scannedAt: DateTime.parse(map['scannedAt']),
-      isSynced: map['isSynced'] == 1,
-    );
-  }
+  // За читање од SQLite
+  factory CensusItemModel.fromMap(Map<String, dynamic> map) =>
+      CensusItemModel(
+        id: map['id'] as int?,
+        censusId: map['censusId'] as int,
+        assetId: map['assetId'] as int,
+        assetName: map['assetName'] as String,
+        status: map['status'] as String,
+        notes: map['notes'] as String?,
+        photoPath: map['photoPath'] as String?,
+        scannedAt: DateTime.parse(map['scannedAt'] as String),
+        isSynced: (map['isSynced'] as int) == 1,
+      );
 }

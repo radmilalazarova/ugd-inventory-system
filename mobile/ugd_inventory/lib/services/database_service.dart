@@ -1,21 +1,20 @@
 // lib/services/database_service.dart
-// Локална SQLite база за offline работа при попис
-// Кога нема интернет — записите се чуваат тука
-// При поврзување — се синхронизираат со серверот
+// Ажурирано:
+//   - photoPath колона во census_items
+//   - getItemsScannedToday() за статистики на HomeScreen
+//   - DB верзија 2 со миграција
 
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../models/census_item_model.dart';
 
 class DatabaseService {
-  // Singleton pattern — само една инстанца низ целата апликација
   static final DatabaseService _instance = DatabaseService._internal();
   factory DatabaseService() => _instance;
   DatabaseService._internal();
 
   Database? _database;
 
-  // Иницијализирај ја базата (еднаш при старт)
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDatabase();
@@ -23,18 +22,17 @@ class DatabaseService {
   }
 
   Future<Database> _initDatabase() async {
-    // Патека до базата на уредот
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, 'ugd_inventory.db');
 
     return await openDatabase(
       path,
-      version: 1,
-      onCreate: _createTables, // Креирај табели при прво стартување
+      version: 2, // Зголемена верзија за миграција
+      onCreate: _createTables,
+      onUpgrade: _onUpgrade,
     );
   }
 
-  // SQL за креирање на табели
   Future<void> _createTables(Database db, int version) async {
     await db.execute('''
       CREATE TABLE census_items (
@@ -44,22 +42,29 @@ class DatabaseService {
         assetName TEXT NOT NULL,
         status TEXT NOT NULL,
         notes TEXT,
+        photoPath TEXT,
         scannedAt TEXT NOT NULL,
         isSynced INTEGER DEFAULT 0
       )
     ''');
-    // isSynced: 0 = чека синхронизација, 1 = испратено на сервер
   }
 
-  // ── CRUD операции ─────────────────────────────────────────
+  // Миграција: додај photoPath колона ако надградуваме од верзија 1
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE census_items ADD COLUMN photoPath TEXT',
+      );
+    }
+  }
 
-  // Зачувај нов скениран запис локално
+  // ── CRUD ─────────────────────────────────────────────────────
+
   Future<int> insertCensusItem(CensusItemModel item) async {
     final db = await database;
     return await db.insert('census_items', item.toMap());
   }
 
-  // Земи сите несинхронизирани записи (isSynced = 0)
   Future<List<CensusItemModel>> getUnsyncedItems() async {
     final db = await database;
     final maps = await db.query(
@@ -70,7 +75,6 @@ class DatabaseService {
     return maps.map((m) => CensusItemModel.fromMap(m)).toList();
   }
 
-  // Означи запис како синхронизиран
   Future<void> markAsSynced(int id) async {
     final db = await database;
     await db.update(
@@ -81,7 +85,6 @@ class DatabaseService {
     );
   }
 
-  // Земи сите записи за одреден попис
   Future<List<CensusItemModel>> getItemsForCensus(int censusId) async {
     final db = await database;
     final maps = await db.query(
@@ -90,5 +93,22 @@ class DatabaseService {
       whereArgs: [censusId],
     );
     return maps.map((m) => CensusItemModel.fromMap(m)).toList();
+  }
+
+  // Врати го бројот на скенирани средства денес (за HomeScreen статистики)
+  Future<int> getItemsScannedToday() async {
+    final db = await database;
+    final today = DateTime.now();
+    // Почеток и крај на денешниот ден во ISO 8601 формат
+    final startOfDay = DateTime(today.year, today.month, today.day)
+        .toIso8601String();
+    final endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59)
+        .toIso8601String();
+
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM census_items WHERE scannedAt >= ? AND scannedAt <= ?',
+      [startOfDay, endOfDay],
+    );
+    return result.first['count'] as int? ?? 0;
   }
 }

@@ -16,6 +16,7 @@ import EmployeesPage from "./pages/EmployeesPage";
 import CensusPage from "./pages/CensusPage";
 import UnauthorizedPage from "./pages/UnauthorizedPage";
 import ReportsPage from "./pages/ReportsPage";
+import TransfersPage from "./pages/TransfersPage";
 import { apiConfig } from "./config/authConfig";
 
 function App() {
@@ -151,6 +152,13 @@ function App() {
           <ProtectedRoute isAuthenticated={isAuthenticated} user={user}
             roles={["Inventory-Admin", "Inventory-Manager", "Inventory-Staff"]}>
             <Layout user={user}><ReportsPage /></Layout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/transfers" element={
+          <ProtectedRoute isAuthenticated={isAuthenticated} user={user}
+            roles={["Inventory-Admin", "Inventory-Staff"]}>
+            <Layout user={user}><TransfersPage /></Layout>
           </ProtectedRoute>
         } />
 
