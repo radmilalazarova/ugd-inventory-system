@@ -83,4 +83,5 @@ logs/
 
 # Привремени датотеки
 *.tmp
-*.temp
+*.temp"backend/**/bin/" 
+"backend/**/obj/" 
