@@ -53,7 +53,7 @@ function QrCodeModal({ asset, onClose }) {
         `}</style>
 
                 <div className="print-area">
-                    <h2 style={{ color: "#1e3a5f", marginTop: 0 }}>QR Kod</h2>
+                    <h2 style={{ color: "#1e3a5f", marginTop: 0 }}>QR Код</h2>
 
                     {/* Informacii za sredstvoto */}
                     <div style={{
@@ -81,11 +81,11 @@ function QrCodeModal({ asset, onClose }) {
                         display: "inline-block",
                     }}>
                         {isLoading ? (
-                            <p style={{ color: "#64748b" }}>Vcituvanje...</p>
+                            <p style={{ color: "#64748b" }}>Вчитување...</p>
                         ) : qrBase64 ? (
                             <img
                                 src={`data:image/png;base64,${qrBase64}`}
-                                alt="QR Kod"
+                                alt="QR Код"
                                 style={{ width: "200px", height: "200px" }}
                             />
                         ) : (
@@ -106,7 +106,7 @@ function QrCodeModal({ asset, onClose }) {
                         fontWeight: "700",
                         fontSize: "1.1rem",
                         letterSpacing: "0.1em",
-                        color: "#1e3a5f",
+                        color: "#000000",
                     }}>
                         {asset.inventoryNumber}
                     </p>
@@ -121,13 +121,23 @@ function QrCodeModal({ asset, onClose }) {
                         onClick={handlePrint}
                         style={{
                             flex: 1,
-                            background: "#1e40af",
-                            color: "white",
-                            border: "none",
+                            background: "var(--hover-bg, #FFFFFF)",
+                            color: "var(--hover-text, #dc2626)",
+                            border: "1px solid #dc2626",
                             padding: "0.75rem",
-                            borderRadius: "6px",
+                            borderRadius: "8px",
                             cursor: "pointer",
-                            fontWeight: "600",
+                            fontWeight: "520",
+                            fontSize: "0.95rem",
+                            transition: "all 0.2s"
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.setProperty("--hover-bg", "#dc2626");
+                            e.target.style.setProperty("--hover-text", "#FFFFFF");
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.removeProperty("--hover-bg");
+                            e.target.style.removeProperty("--hover-text");
                         }}
                     >
                         Печати
@@ -136,12 +146,23 @@ function QrCodeModal({ asset, onClose }) {
                         onClick={onClose}
                         style={{
                             flex: 1,
-                            background: "#f1f5f9",
-                            color: "#475569",
-                            border: "1px solid #cbd5e1",
+                            background: "var(--hover-bg, #FFFFFF)",
+                            color: "var(--hover-text, #dc2626)",
+                            border: "1px solid #dc2626",
                             padding: "0.75rem",
-                            borderRadius: "6px",
+                            borderRadius: "8px",
                             cursor: "pointer",
+                            fontWeight: "520",
+                            fontSize: "0.95rem",
+                            transition: "all 0.2s"
+                        }}
+                        onMouseEnter={(e) => {
+                            e.target.style.setProperty("--hover-bg", "#dc2626");
+                            e.target.style.setProperty("--hover-text", "#FFFFFF");
+                        }}
+                        onMouseLeave={(e) => {
+                            e.target.style.removeProperty("--hover-bg");
+                            e.target.style.removeProperty("--hover-text");
                         }}
                     >
                         Затвори

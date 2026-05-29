@@ -150,7 +150,7 @@ function TransfersPage() {
             <div className="assets-table-wrapper">
                 {!selectedAssetId ? (
                     <p className="assets-status-message empty">
-                        Избери средство погоре за да ја видиш историјата на трансфери.
+                        Избери средство за да ја видиш историјата на трансфери.
                     </p>
                 ) : isLoadingTransfers ? (
                     <p className="assets-status-message loading">Вчитување...</p>
@@ -281,12 +281,18 @@ function TransferModal({ assets, preselectedAssetId, onClose, onSaved }) {
 
         try {
             setIsSubmitting(true);
-            await createTransfer({
+            const payload = {
                 assetId: parseInt(form.assetId),
+                // Се користи точното име од C# DTO-то (ToEmployeeId)
                 toEmployeeId: form.toEmployeeId ? parseInt(form.toEmployeeId) : null,
-                toLocationId: form.toLocationId ? parseInt(form.toLocationId) : null,
-                notes: form.notes || null,
-            });
+                // Ако не е избрана нова локација, ја праќаме моменталната локација на средството 
+                // за да не пратиме null, бидејќи во Asset.cs е задолжително поле (int)
+                toLocationId: form.toLocationId ? parseInt(form.toLocationId) : selectedAsset.locationId,
+                notes: form.notes || ""
+            };
+
+            await createTransfer(payload);
+
             onSaved();
         } catch {
             setError("Грешка при зачувување на трансферот.");

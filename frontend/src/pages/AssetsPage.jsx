@@ -7,43 +7,40 @@ import QrCodeModal from "../components/QrCodeModal";
 import { getCategories } from "../services/categoryService";
 import { getLocations } from "../services/locationService";
 import { getEmployees } from "../services/employeeService";
-import "../styles/assetspage.css"; // Импорт на новокреираниот CSS фајл
+import "../styles/assetspage.css";
 
 function AssetsPage() {
-    // --- DEFINIRANJE NA SOSTOJBA (STATE) ---
-    const { user } = useAuth(); // Podatoci za najaveniot korisnik od Auth kontekstot
-    const [assets, setAssets] = useState([]); // Lista na sredstva vchitana od API
-    const [isLoading, setIsLoading] = useState(true); // Indikator za vchituvanje (loading spinner)
-    const [error, setError] = useState(null); // Chuva poraka ako povikot kon API ne uspee
-    const [search, setSearch] = useState(""); // Vrednost od poleto za prebaruvanje
-    const [statusFilter, setStatusFilter] = useState(""); // Izbran status od dropdown menito
-    const [showForm, setShowForm] = useState(false); // Kontrola za prikaz na modalot za dodavanje
-    const [selectedAssetForQr, setSelectedAssetForQr] = useState(null); // Go chuva objektot na sredstvoto za koe treba da se generira QR kod
-    const [selectedForBatch, setSelectedForBatch] = useState([]); // Niza od ID-a na sredstva selektirani za grupna akcija (batch processing)
+    // --- DEFINIRANJE NA SOSTOJBA 
+    const { user } = useAuth();
+    const [assets, setAssets] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState("");
+    const [showForm, setShowForm] = useState(false);
+    const [selectedAssetForQr, setSelectedAssetForQr] = useState(null);
+    const [selectedForBatch, setSelectedForBatch] = useState([]);
 
-    // Proverka na ulogi: Samo Admin i Staff mozat da pravat promeni (Add/Delete)
     const isAdminOrStaff =
         user?.roles?.includes("Inventory-Admin") ||
         user?.roles?.includes("Inventory-Staff");
 
 
-    // Funkcija za zemanje na podatocite od bekenot
     const fetchAssets = async () => {
         try {
             setIsLoading(true);
-            const data = await getAssets(); // Povik do asertService.js
-            setAssets(data); // Polnenje na niza so sredstva
+            const data = await getAssets();
+            setAssets(data);
         } catch {
             setError("Грешка при вчитување на средствата.");
         } finally {
-            setIsLoading(false); // Iskluchuvanje na loading porakata
+            setIsLoading(false);
         }
     };
 
-    // --- EFEKTI (EFFECTS) ---
-    // Se povikuva samo ednash pri montiranje na komponentata
+    // --- EFEKTI
     useEffect(() => {
-        void fetchAssets(); // eslint-disable-line
+        void fetchAssets();
     }, []);
 
     // Funkcija za brishenje na sredstvo
@@ -58,7 +55,7 @@ function AssetsPage() {
         }
     };
 
-    // Funkcija za grupno pechatenje na QR kodovi za selektiranite sredstva
+    // Funkcija za grupno pecatenje na QR kodovi za selektiranite sredstva
     const handleBatchPrint = () => {
         const selectedAssets = assets.filter((a) => selectedForBatch.includes(a.id));
 
@@ -118,8 +115,7 @@ function AssetsPage() {
         printWindow.document.close();
     };
 
-    // --- LOGIKA ZA FILTRIRANJE NA KLIENTOT ---
-    // Ova se izvrshuva pri sekoja promena na 'search' ili 'statusFilter'
+    // FILTRIRANJE NA KLIENTOT
     const filtered = assets.filter((a) => {
         const matchSearch =
             a.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -130,7 +126,7 @@ function AssetsPage() {
 
     return (
         <div>
-            {/* --- HEADER SEKCIJA --- */}
+            {/* HEADER SEKCIJA */}
             <div className="assets-page-header">
                 <div>
                     <h1 className="assets-page-title">Средства</h1>
@@ -138,7 +134,6 @@ function AssetsPage() {
                         Преглед и управување со инвентарот на УГД.
                     </p>
                 </div>
-                {/* Prikazhi go kopcheto samo ako korisnikot ima uloga */}
                 {isAdminOrStaff && (
                     <button
                         onClick={() => setShowForm(true)}
@@ -157,7 +152,7 @@ function AssetsPage() {
                 )}
             </div>
 
-            {/* --- KONTROLI ZA FILTRIRANJE --- */}
+            {/* KONTROLI ZA FILTRIRANJE */}
             <div className="assets-filters-container">
                 <input
                     type="text"
@@ -179,7 +174,7 @@ function AssetsPage() {
                 </select>
             </div>
 
-            {/* Batch Print - OVDE */}
+            {/* Batch Print */}
             {selectedForBatch.length > 0 && (
                 <div className="assets-batch-container">
                     <button
@@ -199,7 +194,7 @@ function AssetsPage() {
                 </div>
             )}
 
-            {/* --- TABELA SO PODATOCI --- */}
+            {/*TABELA SO PODATOCI*/}
             <div className="assets-table-wrapper">
                 {isLoading ? (
                     <p className="assets-status-message loading">Вчитување...</p>
@@ -306,7 +301,7 @@ function AssetsPage() {
                 )}
             </div>
 
-            {/* --- PRIKAZ NA MODALOT ZA DODAVANJE --- */}
+            {/* PRIKAZ NA MODALOT ZA DODAVANJE  */}
             {showForm && (
                 <AddAssetModal
                     onClose={() => setShowForm(false)}
@@ -323,7 +318,7 @@ function AssetsPage() {
     );
 }
 
-// --- POMOSHNI FUNKCII I STILOVI ---
+//- POMOSNI FUNKCII
 
 function statusLabel(status) {
     const map = { New: "Ново", Good: "Исправно", Damaged: "Оштетено", WriteOff: "Отпишано" };
@@ -334,8 +329,8 @@ function statusColor(status) {
     const map = {
         New: { bg: "#F9FAFB", text: "#313539" },
         Good: { bg: "#F9FAFB", text: "#313539" },
-        Damaged: { bg: "#F9FAFB", text: "#854d0e" },
-        WriteOff: { bg: "#F9FAFB", text: "#991b1b" },
+        Damaged: { bg: "#F9FAFB", text: "#313539" },
+        WriteOff: { bg: "#F9FAFB", text: "#313539" },
     };
     return map[status] ?? { bg: "#f1f5f9", text: "#475569" };
 }
@@ -356,6 +351,7 @@ function AddAssetModal({ onClose, onSaved }) {
         categoryId: "",
         locationId: "",
         employeeId: "",
+        status: "New",
     });
 
     // Листи за dropdown менијата
@@ -400,10 +396,14 @@ function AddAssetModal({ onClose, onSaved }) {
                 categoryId: parseInt(form.categoryId),
                 locationId: parseInt(form.locationId),
                 employeeId: form.employeeId ? parseInt(form.employeeId) : null,
+                status: form.status, // ← Се праќа кон API
             });
             onSaved();
-        } catch {
-            setError("Грешка при зачувување.");
+        } catch (err) {
+            console.error("Грешка при зачувување:", err);
+            // Ова ќе ти каже точно дали е Бад Рекуест, Дупликат или нешто трето:
+            const msg = err?.response?.data?.message || err?.message || "Грешка при зачувување.";
+            setError(msg);
         } finally {
             setIsSubmitting(false);
         }
@@ -451,6 +451,24 @@ function AddAssetModal({ onClose, onSaved }) {
                             />
                         </div>
                     ))}
+
+                    {/* Dropdown — Состојба на средството */}
+                    <div className="form-group">
+                        <label className="form-label">
+                            Состојба *
+                        </label>
+                        <select
+                            name="status"
+                            value={form.status}
+                            onChange={handleChange}
+                            className="modal-form-input"
+                        >
+                            <option value="New">Ново</option>
+                            <option value="Good">Исправно</option>
+                            <option value="Damaged">Оштетено</option>
+                            <option value="WriteOff">Отпишано</option>
+                        </select>
+                    </div>
 
                     {/* Dropdown — Категорија */}
                     <div className="form-group">

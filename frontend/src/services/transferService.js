@@ -18,10 +18,11 @@ export async function createTransfer(dto) {
         body: JSON.stringify(dto),
     });
 }
+
 // dto shape:
 // {
 //   assetId: number,
-//   toEmployeeId: number | null,
-//   toLocationId: number | null,
-//   notes: string | null,
+//   targetUserId: number | null,
+//   targetLocationId: number | null,
+//   notes: string,
 // }

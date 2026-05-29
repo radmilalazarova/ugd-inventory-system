@@ -2,15 +2,15 @@
   "ExpandedNodes": [
     "",
     "\\backend",
+    "\\backend\\UGD.Inventory.API",
+    "\\backend\\UGD.Inventory.API\\Controllers",
+    "\\backend\\UGD.Inventory.API\\Services",
     "\\backend\\UGD.Inventory.Core",
-    "\\backend\\UGD.Inventory.Core\\Entities",
-    "\\backend\\UGD.Inventory.Infrastructure",
-    "\\backend\\UGD.Inventory.Infrastructure\\Data",
+    "\\backend\\UGD.Inventory.Core\\DTOs",
     "\\frontend",
     "\\frontend\\src",
-    "\\frontend\\src\\pages",
-    "\\frontend\\src\\styles"
+    "\\frontend\\src\\services"
   ],
-  "SelectedNode": "\\frontend\\src\\styles\\buttons.css",
+  "SelectedNode": "\\frontend\\src\\pages\\AssetsPage.jsx",
   "PreviewInSolutionExplorer": false
 }

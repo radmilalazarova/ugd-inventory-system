@@ -36,6 +36,9 @@
     font-size: 0.95rem;
     transition: all 0.2s;
     white-space: nowrap; /* Спречува кршење на текстот во копчето */
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .filters-container {

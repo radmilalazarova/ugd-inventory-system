@@ -1,11 +1,10 @@
 ﻿/* src/pages/AssetsPage.css */
-
 /* --- ГЛАВНА СТРАНИЦА (Идентична со locations-container) --- */
 .assets-container {
     max-width: 1000px;
-    margin: 0 auto; /* Го центрира контентот на средина на екранот */
-    padding: 0 1.5rem; /* Додава убав простор од левата и десната страна */
-    padding-left: 2rem; /* Дополнително го оддалечува од side-bar-от за да не биде залепено */
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    padding-left: 2rem;
     box-sizing: border-box;
 }
 

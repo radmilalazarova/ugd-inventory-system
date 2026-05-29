@@ -15,7 +15,6 @@ public interface IReportService
     Task<byte[]> GenerateAssetsExcelAsync();
     Task<byte[]> GenerateCensusPdfAsync(int censusId);
     Task<byte[]> GenerateCensusExcelAsync(int censusId);
-    // Нови методи
     Task<byte[]> GenerateWarehousePdfAsync();
     Task<byte[]> GenerateWarehouseExcelAsync();
     Task<byte[]> GenerateWriteOffPdfAsync();
@@ -147,7 +146,7 @@ public class ReportService : IReportService
                         table.Cell().Background(bg).Padding(5).Text($"{asset.Location?.Building} - {asset.Location?.Room}");
                         table.Cell().Background(bg).Padding(5).Text(
                             asset.Employee != null ? $"{asset.Employee.FirstName} {asset.Employee.LastName}" : "Магацин");
-                        table.Cell().Background(bg).Padding(5).Text(asset.Status.ToString());
+                        table.Cell().Background(bg).Padding(5).Text(asset.Status.ToMacedonianLatin());
                     }
                 });
 
@@ -185,7 +184,7 @@ public class ReportService : IReportService
             ws.Cell(row, 6).Value = asset.Employee != null
                 ? $"{asset.Employee.FirstName} {asset.Employee.LastName}"
                 : "Магацин";
-            ws.Cell(row, 7).Value = asset.Status.ToString();
+            ws.Cell(row, 7).Value = asset.Status.ToMacedonianLatin();
 
             if (row % 2 == 0)
                 ws.Range(row, 1, row, 7).Style.Fill.SetBackgroundColor(XLColor.FromHtml(COLOR_ROW_ALT));
@@ -213,8 +212,6 @@ public class ReportService : IReportService
         if (census == null)
             throw new Exception($"Попис со ID {censusId} не постои.");
 
-        // ✅ ПОПРАВКА: Броиме само средства кои требало да бидат во овој попис,
-        //    не сите средства во системот
         var expectedAssets = await _context.Assets
             .Where(a => a.Status != AssetStatus.WriteOff)
             .CountAsync();
@@ -223,7 +220,6 @@ public class ReportService : IReportService
         var damagedCount = census.Items.Count(i => i.Status == CensusItemStatus.Damaged);
         var missingCount = expectedAssets - scannedCount;
 
-        // Средства кои НЕ се скенирани
         var scannedAssetIds = census.Items.Select(i => i.AssetId).ToHashSet();
         var missingAssets = await _context.Assets
             .Include(a => a.Location)
@@ -246,7 +242,6 @@ public class ReportService : IReportService
 
                 page.Content().Column(col =>
                 {
-                    // Статистики
                     col.Item().PaddingVertical(10).Row(row =>
                     {
                         foreach (var (label, value, color) in new[]
@@ -268,9 +263,7 @@ public class ReportService : IReportService
                         }
                     });
 
-                    // Табела: Скенирани средства
-                    col.Item().PaddingTop(10).Text("Скенирани Средства")
-                        .FontSize(11).Bold();
+                    col.Item().PaddingTop(10).Text("Скенирани Средства").FontSize(11).Bold();
 
                     col.Item().Table(table =>
                     {
@@ -297,7 +290,7 @@ public class ReportService : IReportService
 
                             table.Cell().Background(bg).Padding(5).Text(item.Asset?.InventoryNumber ?? "-");
                             table.Cell().Background(bg).Padding(5).Text(item.Asset?.Name ?? "-");
-                            table.Cell().Background(bg).Padding(5).Text(item.Status.ToString());
+                            table.Cell().Background(bg).Padding(5).Text(item.Status.ToMacedonianLatin());
                             table.Cell().Background(bg).Padding(5).Text(
                                 item.ScannedBy != null
                                     ? $"{item.ScannedBy.FirstName} {item.ScannedBy.LastName}"
@@ -305,7 +298,6 @@ public class ReportService : IReportService
                         }
                     });
 
-                    // Табела: Недостасувачки средства
                     if (missingAssets.Any())
                     {
                         col.Item().PaddingTop(15).Text("Недостасувачки Средства (не скенирани)")
@@ -377,7 +369,6 @@ public class ReportService : IReportService
 
         using var workbook = new XLWorkbook();
 
-        // Лист 1: Скенирани средства
         var ws1 = workbook.Worksheets.Add("Скенирани");
         BuildExcelTitle(ws1, $"Попис {census.Year} — Скенирани средства", 4);
         BuildExcelHeader(ws1, new[] { "Инв. Број", "Ime", "Статус", "Скенирал" }, 5);
@@ -387,7 +378,7 @@ public class ReportService : IReportService
         {
             ws1.Cell(row, 1).Value = item.Asset?.InventoryNumber ?? "-";
             ws1.Cell(row, 2).Value = item.Asset?.Name ?? "-";
-            ws1.Cell(row, 3).Value = item.Status.ToString();
+            ws1.Cell(row, 3).Value = item.Status.ToMacedonianLatin();
             ws1.Cell(row, 4).Value = item.ScannedBy != null
                 ? $"{item.ScannedBy.FirstName} {item.ScannedBy.LastName}"
                 : "-";
@@ -398,7 +389,6 @@ public class ReportService : IReportService
         }
         ws1.Columns().AdjustToContents();
 
-        // Лист 2: Недостасувачки средства
         var ws2 = workbook.Worksheets.Add("Недостасуваат");
         BuildExcelTitle(ws2, $"Попис {census.Year} — Недостасувачки средства", 4);
         BuildExcelHeader(ws2, new[] { "Инв. Број", "Ime", "Локација", "Одговорен" }, 5);
@@ -424,7 +414,7 @@ public class ReportService : IReportService
         return stream.ToArray();
     }
 
-    // ─── PDF — Средства во магацин (без одговорно лице) ─────────
+    // ─── PDF — Средства во магацин ───────────────────────────────
     public async Task<byte[]> GenerateWarehousePdfAsync()
     {
         var assets = await _context.Assets
@@ -478,7 +468,7 @@ public class ReportService : IReportService
                             table.Cell().Background(bg).Padding(5).Text(asset.Category?.Name ?? "-");
                             table.Cell().Background(bg).Padding(5).Text(
                                 $"{asset.Location?.Building} - {asset.Location?.Room}");
-                            table.Cell().Background(bg).Padding(5).Text(asset.Status.ToString());
+                            table.Cell().Background(bg).Padding(5).Text(asset.Status.ToMacedonianLatin());
                         }
                     });
                 });
@@ -516,7 +506,7 @@ public class ReportService : IReportService
             ws.Cell(row, 2).Value = asset.Name;
             ws.Cell(row, 3).Value = asset.Category?.Name ?? "-";
             ws.Cell(row, 4).Value = $"{asset.Location?.Building} - {asset.Location?.Room}";
-            ws.Cell(row, 5).Value = asset.Status.ToString();
+            ws.Cell(row, 5).Value = asset.Status.ToMacedonianLatin();
 
             if (row % 2 == 0)
                 ws.Range(row, 1, row, 5).Style.Fill.SetBackgroundColor(XLColor.FromHtml(COLOR_ROW_ALT));
@@ -641,5 +631,46 @@ public class ReportService : IReportService
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);
         return stream.ToArray();
+    }
+
+} // ← ОВА ЈА ЗАТВОРА ReportService КЛАСАТА
+
+// StatusExtensions е НАДВОР од ReportService — ова е исправно
+public static class StatusExtensions
+{
+    public static string ToMacedonianLatin(this AssetStatus status)
+    {
+        return status.ToString().ToLower() switch
+        {
+            "new" => "Ново",
+            "good" => "Исправно",
+            "damaged" => "Оштетено",
+            "writeoff" => "Отпишано",
+            "stored" => "Во магацин",
+            _ => status.ToString()
+        };
+    }
+
+    public static string ToMacedonianLatin(this CensusItemStatus status)
+    {
+        return status.ToString().ToLower() switch
+        {
+            "ok" => "Во ред",
+            "damaged" => "Оштетено",
+            "missing" => "Недостасуваат",
+            _ => status.ToString()
+        };
+    }
+
+    public static string ToMacedonianLatin(this object status)
+    {
+        if (status == null) return "-";
+        return status.ToString()!.ToLower() switch
+        {
+            "draft" => "Во подготовка",
+            "active" => "Активен",
+            "completed" => "Завршен",
+            _ => status.ToString()!
+        };
     }
 }
